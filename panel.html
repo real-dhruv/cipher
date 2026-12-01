@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cipher</title>
+  <link rel="stylesheet" href="panel.css">
+  <script type="module" src="panel.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Cipher</h1>
+    <label class="switch"><input type="checkbox" id="on"><span id="onLabel">Off</span></label>
+  </header>
+  <p id="state" class="hint"></p>
+
+  <section>
+    <h2>1 · Tables <small>stay on this computer</small></h2>
+    <div id="tables"></div>
+    <label class="btn secondary" id="addWrap">Add Excel or CSV
+      <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
+    </label>
+  </section>
+
+  <section>
+    <h2>2 · Question</h2>
+    <textarea id="q" rows="3" placeholder='e.g. gross margin by region for FY25. Put names in "quotes".'></textarea>
+    <div id="qcheck" class="hint"></div>
+    <details id="previewBox">
+      <summary>Exactly what will be sent to the AI</summary>
+      <pre id="outbound"></pre>
+    </details>
+    <button id="ask">Ask AI</button>
+    <span id="status" class="hint"></span>
+    <details id="manual">
+      <summary>Do it by hand</summary>
+      <p class="hint">Copy the prompt into the chat yourself, then paste the AI's reply here.</p>
+      <button id="copy" class="secondary">Copy prompt</button>
+      <textarea id="replyBox" rows="4" placeholder="Paste the AI's reply here"></textarea>
+      <button id="runReply" class="secondary">Run this reply</button>
+    </details>
+  </section>
+
+  <section id="resultSec" hidden>
+    <h2>3 · Result <small>computed on this computer · not sent to the AI</small></h2>
+    <p id="error" class="error"></p>
+    <ul id="notes"></ul>
+    <div class="tablewrap"><table id="result"></table></div>
+    <p class="hint">Click a row to see which source rows it came from.</p>
+    <pre id="src"></pre>
+    <button id="export" class="secondary">Export .xlsx</button>
+    <details><summary>Plan the AI wrote</summary><ol id="plan"></ol></details>
+  </section>
+
+  <details class="settings">
+    <summary>Settings</summary>
+    <label>Financial year starts in <select id="fy"></select></label>
+    <label>Dates like 05/04/2024 mean <select id="order">
+      <option value="DMY">5 April (day first)</option>
+      <option value="MDY">May 4 (month first)</option>
+    </select></label>
+  </details>
+</body>
+</html>

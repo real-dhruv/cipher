@@ -1,0 +1,31 @@
+:root { color-scheme: light dark; --line: #8884; --accent: #15803d; --muted: #888; }
+* { box-sizing: border-box; }
+body { font: 13px/1.45 system-ui, sans-serif; margin: 0; padding: 12px; }
+header { display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: 16px; margin: 0; }
+h2 { font-size: 13px; margin: 0 0 8px; }
+h2 small, .hint { color: var(--muted); font-weight: 400; }
+section { border-top: 1px solid var(--line); padding: 12px 0; }
+textarea, select { width: 100%; font: inherit; padding: 6px; border: 1px solid var(--line); border-radius: 6px; background: transparent; color: inherit; }
+button, .btn { display: inline-block; font: 600 13px system-ui; padding: 6px 12px; border-radius: 6px; border: 0; background: var(--accent); color: #fff; cursor: pointer; margin: 6px 6px 0 0; }
+button.secondary, .btn.secondary { background: transparent; color: inherit; border: 1px solid var(--line); }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.switch { display: flex; gap: 6px; align-items: center; font-weight: 600; cursor: pointer; }
+.switch input { width: 32px; height: 18px; accent-color: var(--accent); }
+.table { border: 1px solid var(--line); border-radius: 8px; padding: 8px; margin-bottom: 8px; }
+.table .head { display: flex; justify-content: space-between; gap: 6px; font-weight: 600; word-break: break-all; }
+.map { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 6px; align-items: center; }
+.map span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.blocked { color: #dc2626; font-weight: 600; }
+.ok { color: var(--accent); }
+.error { color: #dc2626; white-space: pre-wrap; }
+pre { white-space: pre-wrap; font-size: 11px; max-height: 260px; overflow: auto; background: #8881; padding: 8px; border-radius: 6px; }
+pre:empty { display: none; }
+.tablewrap { overflow: auto; max-height: 420px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { border-bottom: 1px solid var(--line); padding: 4px 6px; text-align: left; white-space: nowrap; }
+td.num { text-align: right; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: #8881; }
+.settings label { display: block; margin-top: 6px; }
+details summary { cursor: pointer; margin: 6px 0; }
