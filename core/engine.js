@@ -174,7 +174,7 @@ export function run(plan, tables, params, settings) {
             case 'month': { const mo = MONTHS.indexOf(c.value.slice(0, 3).toLowerCase()) + 1; return (r) => r[f] !== null && fiscal(r[f], fyStart).month === mo; }
             case 'year': { const y = Number(P(c.value) / S); return (r) => r[f] !== null && fiscal(r[f], fyStart).year === y; }
           }
-          const v = P(c.value);
+          const v = c.value === 0 ? 0n : typeof c.value === 'string' && !c.value.startsWith('{') ? c.value : P(c.value);
           if (typeof v === 'string') { // text: case-insensitive, trimmed
             const t = v.trim().toLowerCase();
             return c.cmp === 'eq' ? (r) => r[f] !== null && r[f].toLowerCase() === t
@@ -244,7 +244,22 @@ export function run(plan, tables, params, settings) {
         });
         break;
       }
-      case 'limit': out = data.get(st.in).slice(0, st.n); break;
+      case 'limit': {
+        const n = Number.isInteger(st.n) ? st.n : Number(P(st.n) / S);
+        if (!(Number.isInteger(n) && n >= 1 && n <= 100000)) throw new ExecError(`${at}: limit must be a whole number 1-100000`);
+        out = data.get(st.in).slice(0, n);
+        break;
+      }
+      case 'period': {
+        const label = (d) => {
+          if (d === null) return null;
+          const f = fiscal(d, fyStart), fyName = `FY${String(f.fy).slice(2)}`;
+          return st.unit === 'month' ? d.slice(0, 7) : st.unit === 'year' ? d.slice(0, 4)
+            : st.unit === 'fy' ? fyName : `${fyName}-Q${f.quarter}`;
+        };
+        out = data.get(st.in).map((r) => ({ ...r, [st.as]: label(r[st.field]) }));
+        break;
+      }
       case 'select':
         out = data.get(st.in).map((r) => Object.fromEntries([...st.fields.map((f) => [f, r[f]]), ['_src', r._src]]));
         break;

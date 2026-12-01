@@ -14,6 +14,9 @@ export const ROLES = {
   currency: 'text', employee: 'text', project: 'text', status: 'text', invoice: 'text',
 };
 
+// What a table is, picked by the user from this fixed list (helps the AI tell "bank" from "ledger").
+export const KINDS = ['bank statement', 'ledger', 'sales', 'expenses', 'budget', 'payments', 'invoices', 'purchases', 'other'];
+
 const WORDS = new Set(`
 a an the of for by in on per and or with without to from between than is are was were be
 each all every which what who show me my our us give get list find tell compute calculate
@@ -39,6 +42,11 @@ budgeted actuals overspend overspent underspent overrun forecast plan planned
 gst vat tds cogs opex capex ebitda ebit pat roi
 it its this that these those there their them they do does did can should would
 up down out into after before since until during
+i we you your have has had having but also just then if so as like via using use used based basis per cent
+sold sell sells selling buy bought purchase purchases purchased paid pay pays owe owed due overdue
+receive received receivable receivables payable payables side sides open closed pending cleared outstanding
+aging ageing opening closing cash flow flows debtor debtors creditor creditors turnover unit units
+against across along among any some none few several including excluding except only also again
 `.trim().split(/\s+/));
 
 const MULT = { k: 1e3, thousand: 1e3, lakh: 1e5, lakhs: 1e5, lac: 1e5, m: 1e6, million: 1e6,
@@ -102,15 +110,16 @@ export function checkQuestion(question) {
 }
 
 /**
- * tables: [{ id: 't1', roles: ['date', 'revenue', ...] }] — role names only.
+ * tables: [{ id: 't1', kind: 'sales', roles: ['date', 'revenue', ...] }] — fixed vocabulary only.
  * Returns the exact text that will be sent. Deterministic: same inputs → same bytes.
  */
 export function buildPrompt(checked, tables) {
   if (!checked.ok) throw new Error('question did not pass the gate');
-  const tableLines = tables.map(({ id, roles }) => {
+  const tableLines = tables.map(({ id, roles, kind = 'other' }) => {
     if (!/^t[12]$/.test(id)) throw new Error('bad table id');
+    if (!KINDS.includes(kind)) throw new Error(`unknown table kind ${kind}`);
     for (const r of roles) if (!Object.hasOwn(ROLES, r)) throw new Error(`unknown role ${r}`);
-    return `${id}: ${[...new Set(roles)].sort().map((r) => `${r}(${ROLES[r]})`).join(', ')}`;
+    return `${id}${kind === 'other' ? '' : ` (${kind})`}: ${[...new Set(roles)].sort().map((r) => `${r}(${ROLES[r]})`).join(', ')}`;
   });
   const valueLines = Object.entries(checked.params).map(([k, v]) => `{${k}}: ${v.kind}`);
   return `${TEMPLATE_HEAD}
@@ -124,8 +133,11 @@ ${valueLines.join('\n') || '(none)'}
 QUESTION
 ${checked.text}
 
-${TEMPLATE_CPL}`;
+${TEMPLATE_CPL}
+${END}`;
 }
+
+export const END = '[/Cipher request]';
 
 const TEMPLATE_HEAD = `[Cipher] You are the planner for Cipher, a privacy tool for finance work. You cannot see the user's data and never will. Write a calculation plan in Cipher Plan Language (CPL); Cipher runs it on the user's device.
 
@@ -140,12 +152,15 @@ filter {"id","op":"filter","in","where":[{"field","cmp","value"}]}
   cmp fy → value like "FY25" (fiscal year, the device knows when it starts)
   cmp quarter → value "Q1".."Q4" (fiscal quarter); cmp month → value "jan".."dec"; cmp year → value "{N#}"
   cmp blank|not_blank → no value. All conditions must hold (AND).
+  Literals allowed only here: 0 for number comparisons; "left"/"right" for side; "matched"/"unmatched"/"ambiguous" for match_status.
 group  {"id","op":"group","in","by":[fields],"aggs":[{"fn":"sum|count|avg|min|max","field","as"}]}
   count takes no field. "by": [] gives grand totals. Output fields: by + each "as".
 derive {"id","op":"derive","in","as","fn":"add|sub|mul|div|pct","left","right"}
   left/right are fields or "{N#}". pct = left / right × 100. Adds field "as".
 sort   {"id","op":"sort","in","by","desc":true|false}
-limit  {"id","op":"limit","in","n"}
+limit  {"id","op":"limit","in","n"}   n is a whole number or "{N#}" (e.g. "top {N1}").
+period {"id","op":"period","in","field","unit":"month|quarter|fy|year","as"}
+  Adds a text label from a date field ("2024-04", "FY25-Q1", "FY25", "2024") to group or sort by.
 select {"id","op":"select","in","fields":[fields in display order]}
 join   {"id","op":"join","left","right","on":[{"left","right"}],"how":"inner|left|full"}
   Key fields with the same name merge. Other field names must not clash (rename them earlier with group "as").
@@ -155,4 +170,33 @@ match  {"id","op":"match","left","right","on":[{"left","right","tol"}]}
 dupes  {"id","op":"dupes","in","keys":[fields]}
   Rows that share all keys with another row. Adds dup_group (number).
 
-Field types: money, number, date, text. sum/avg need money or number. Compare dates only with fy/quarter/month/year.`;
+Field types: money, number, date, text. sum/avg need money or number. Compare dates only with fy/quarter/month/year.
+Any step can use the output of an earlier step: filter, derive and sort work on group totals too.
+
+RECIPES (general finance; adapt field names)
+margin % : group sums → derive sub (revenue − cost) → derive pct (profit / revenue)
+growth % : filter+group each period separately (or period+group) → join on the key → derive sub → derive pct over the earlier period
+variance : group actual and budget totals → join on the key → derive sub (actual − budget); over budget = filter variance gt 0
+top N    : sort desc → limit n
+by month/quarter : period → group by the label
+unmatched rows   : match → filter match_status eq "unmatched" (and side eq "left"/"right")
+
+EXAMPLE (tables and question differ from yours)
+Question: "average spend per supplier over {N1} for fy24, highest first"
+{"steps": [
+ {"id": "fy", "op": "filter", "in": "t1", "where": [{"field": "date", "cmp": "fy", "value": "FY24"}]},
+ {"id": "tot", "op": "group", "in": "fy", "by": ["supplier"], "aggs": [{"fn": "sum", "field": "amount", "as": "total"}, {"fn": "count", "as": "n"}]},
+ {"id": "big", "op": "filter", "in": "tot", "where": [{"field": "total", "cmp": "gt", "value": "{N1}"}]},
+ {"id": "avg", "op": "derive", "in": "big", "as": "avg_spend", "fn": "div", "left": "total", "right": "n"},
+ {"id": "out", "op": "sort", "in": "avg", "by": "avg_spend", "desc": true}
+], "result": "out"}`;
+
+/**
+ * Follow-up asking the AI to fix a plan the validator rejected. Safe to send: validator messages are
+ * built only from the plan the AI wrote and the role names already sent — the validator never sees data.
+ * Execution errors (which can depend on data) must NEVER be passed here.
+ */
+export function buildRepair(validatorMessage) {
+  const msg = String(validatorMessage).replace(/[^\w\s"{}.,:;()\-'/|#]/g, '').slice(0, 300);
+  return `[Cipher] Your plan was rejected: ${msg}\nReply with ONLY one corrected \`\`\`json code block, same format.\n${END}`;
+}

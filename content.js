@@ -2,16 +2,19 @@
 // already-checked outbound prompt — and it returns the AI's reply text to the Cipher panel.
 (() => {
   // ponytail: site selectors break when the sites change their HTML; the panel's "by hand" mode is the fallback.
+  // First VISIBLE match wins. Seen live 2026-12-01: logged-out chatgpt.com uses textarea#mobile-composer-prompt
+  // and button[aria-label="Send message"].
   const SITES = {
     'chatgpt.com': {
-      input: '#prompt-textarea, div.ProseMirror[contenteditable="true"]',
-      send: 'button[data-testid="send-button"], #composer-submit-button',
+      input: '#prompt-textarea, textarea[id*="composer"], textarea[name="prompt-textarea"], div.ProseMirror[contenteditable="true"]',
+      send: 'button[data-testid="send-button"], #composer-submit-button, button[aria-label="Send message"], button[aria-label="Send prompt"]',
     },
     'claude.ai': {
-      input: 'div.ProseMirror[contenteditable="true"], [data-testid="chat-input"]',
+      input: 'div.ProseMirror[contenteditable="true"], [data-testid="chat-input"], fieldset textarea',
       send: 'button[aria-label="Send message"], button[aria-label="Send Message"]',
     },
   };
+  const END = '[/Cipher request]'; // last line of every Cipher prompt; the reply is the text after it
   const site = SITES[location.hostname];
   let on = false;
   let allow = false;
@@ -64,49 +67,84 @@
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function waitFor(fn, ms, error) {
-    for (const end = Date.now() + ms; Date.now() < end; await sleep(250)) {
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(700)) {
       const v = fn();
       if (v) return v;
     }
     throw new Error(error);
   }
-  const blockText = (pre) => (pre.querySelector('code') ?? pre).textContent;
-  const parses = (t) => {
-    const a = t.indexOf('{'), b = t.lastIndexOf('}');
-    try { return a >= 0 && b > a && JSON.parse(t.slice(a, b + 1)) && true; } catch { return false; }
-  };
+  const visible = (e) => e && e.getClientRects().length > 0 && getComputedStyle(e).visibility !== 'hidden';
+  const pick = (sel) => [...document.querySelectorAll(sel)].find(visible);
+  const valueOf = (box) => (box instanceof HTMLTextAreaElement ? box.value : box.innerText);
 
-  async function ask(text) {
-    if (!site) throw new Error('Open chatgpt.com or claude.ai in this tab.');
-    if (!text.startsWith('[Cipher]')) throw new Error('refusing to send text Cipher did not build');
-    const box = await waitFor(() => document.querySelector(site.input), 5000, 'Could not find the chat box.');
-    const before = document.querySelectorAll('pre').length;
+  // First balanced {...} that parses as a plan ({steps} or {error}). A lone inner step mid-stream doesn't count.
+  function firstJSON(t) {
+    for (let a = t.indexOf('{'); a >= 0; a = t.indexOf('{', a + 1)) {
+      let depth = 0, str = false, esc = false;
+      for (let i = a; i < t.length; i++) {
+        const c = t[i];
+        if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') str = false; continue; }
+        if (c === '"') str = true;
+        else if (c === '{') depth++;
+        else if (c === '}' && --depth === 0) {
+          try { const v = JSON.parse(t.slice(a, i + 1)); if (v && ('steps' in v || 'error' in v)) return t.slice(a, i + 1); } catch {}
+          break;
+        }
+      }
+    }
+    return null;
+  }
+
+  function fill(box, text) {
     box.focus();
     allow = true;
     try {
-      document.execCommand('selectAll');
-      const dt = new DataTransfer();
-      dt.setData('text/plain', text);
-      box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      if (box instanceof HTMLTextAreaElement) { // React-controlled textarea: use the native setter, then notify
+        Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, text);
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+      } else { // ProseMirror: a paste replaces the selection and keeps newlines
+        document.execCommand('selectAll');
+        const dt = new DataTransfer();
+        dt.setData('text/plain', text);
+        box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+      }
     } finally {
       allow = false;
     }
+  }
+
+  // The reply: text after the last END marker on the page (our echoed prompt), else the newest code block.
+  function latestReply(presBefore) {
+    const body = document.body.innerText;
+    const at = body.lastIndexOf(END);
+    if (at >= 0) return firstJSON(body.slice(at + END.length));
+    const pres = document.querySelectorAll('pre');
+    if (pres.length <= presBefore) return null;
+    const t = (pres[pres.length - 1].querySelector('code') ?? pres[pres.length - 1]).textContent;
+    return t.includes('[Cipher]') ? null : firstJSON(t);
+  }
+
+  async function ask(text) {
+    if (!site) throw new Error('Open chatgpt.com or claude.ai in this tab.');
+    if (!text.startsWith('[Cipher]') || !text.endsWith(END)) throw new Error('refusing to send text Cipher did not build');
+    const box = await waitFor(() => pick(site.input), 5000, 'Could not find the chat box.');
+    const presBefore = document.querySelectorAll('pre').length;
+    const endsBefore = document.body.innerText.split(END).length;
+    fill(box, text);
     await sleep(400);
     // Only press send if the box holds exactly what Cipher put there (never an old draft).
-    if (!box.innerText.trim().startsWith('[Cipher]')) throw new Error('Could not fill the chat box.');
+    if (!valueOf(box).trim().startsWith('[Cipher]')) throw new Error('Could not fill the chat box.');
     const send = await waitFor(() => {
-      const b = document.querySelector(site.send);
+      const b = pick(site.send);
       return b && !b.disabled ? b : null;
     }, 5000, 'Could not find the send button.');
     send.click();
 
-    let last = '';
+    let last = null;
     return waitFor(() => {
-      const pres = document.querySelectorAll('pre');
-      if (pres.length <= before) return null;
-      const t = blockText(pres[pres.length - 1]);
-      if (t.includes('[Cipher]') || t.includes('Cipher Plan Language')) return null; // our own prompt echoed
-      const done = t === last && parses(t);
+      if (document.body.innerText.split(END).length <= endsBefore && document.querySelectorAll('pre').length <= presBefore) return null;
+      const t = latestReply(presBefore);
+      const done = t !== null && t === last; // unchanged across two polls = finished streaming
       last = t;
       return done ? t : null;
     }, 180000, 'No plan came back within 3 minutes.');

@@ -163,7 +163,37 @@ test('hostile or malformed plans are rejected', () => {
   for (const p of bad) assert.throws(() => validatePlan(p, s, params), PlanError, JSON.stringify(p).slice(0, 80));
   assert.equal({}.polluted, undefined);
   assert.throws(() => extractJSON('sure! here you go: rm -rf ~'), PlanError);
+  assert.deepEqual(extractJSON('ok {not json} then {"error": "x"} and {"later": 1}'), { error: 'x' });
+  assert.throws(() => extractJSON('{"steps": [{"id": "a", "op": "limit", "in": "t1", "n": 1}'), PlanError); // still streaming
   assert.deepEqual(validatePlan(extractJSON('```json\n{"error": "needs data I cannot see"}\n```'), s, params), { error: 'needs data I cannot see' });
   const ok = extractJSON('Here:\n```json\n' + JSON.stringify(MARGIN_PLAN) + '\n```');
   assert.equal(validatePlan(ok, s, {}).result, 's5');
+});
+
+test('period labels, placeholder limits and the only allowed literals', () => {
+  const r = exec('top 2 months by revenue for FY25', { t1: salesA }, { steps: [
+    { id: 'f', op: 'filter', in: 't1', where: [{ field: 'date', cmp: 'fy', value: 'FY25' }] },
+    { id: 'p', op: 'period', in: 'f', field: 'date', unit: 'month', as: 'month' },
+    { id: 'g', op: 'group', in: 'p', by: ['month'], aggs: [{ fn: 'sum', field: 'revenue', as: 'rev' }] },
+    { id: 'q', op: 'filter', in: 'g', where: [{ field: 'rev', cmp: 'gt', value: 0 }] },
+    { id: 's', op: 'sort', in: 'q', by: 'rev', desc: true },
+    { id: 'l', op: 'limit', in: 's', n: '{N1}' },
+  ], result: 'l' });
+  assert.deepEqual(r.rows.map((x) => [x.month, fmt(x.rev, 'money')]), [['2024-06', '2,500.00'], ['2024-04', '1,000.10']]);
+  const q = exec('revenue by fiscal quarter', { t1: salesA }, { steps: [
+    { id: 'p', op: 'period', in: 't1', field: 'date', unit: 'quarter', as: 'fq' },
+    { id: 'g', op: 'group', in: 'p', by: ['fq'], aggs: [{ fn: 'count', as: 'n' }] },
+  ], result: 'g' });
+  assert.deepEqual(q.rows.map((x) => x.fq), ['FY25-Q1', 'FY25-Q4', 'FY26-Q1', 'FY24-Q4']);
+  const s = schemas({ t1: salesA });
+  assert.throws(() => validatePlan({ steps: [{ id: 'x', op: 'filter', in: 't1', where: [{ field: 'revenue', cmp: 'gt', value: 5 }] }], result: 'x' }, s, {}), PlanError);
+  assert.throws(() => validatePlan({ steps: [{ id: 'x', op: 'filter', in: 't1', where: [{ field: 'region', cmp: 'eq', value: 'left' }] }], result: 'x' }, s, {}), PlanError);
+  assert.throws(() => validatePlan({ steps: [{ id: 'x', op: 'period', in: 't1', field: 'region', unit: 'month', as: 'm' }], result: 'x' }, s, {}), PlanError);
+  const bank = load('t1', [['d', 'a'], ['2024-05-01', '10'], ['2024-05-01', '99']], { 0: 'date', 1: 'amount' });
+  const ledger = load('t2', [['d', 'a'], ['2024-05-01', '10']], { 0: 'date', 1: 'amount' });
+  const m = exec('unmatched bank rows', { t1: bank, t2: ledger }, { steps: [
+    { id: 'm', op: 'match', left: 't1', right: 't2', on: [{ left: 'amount', right: 'amount' }] },
+    { id: 'u', op: 'filter', in: 'm', where: [{ field: 'side', cmp: 'eq', value: 'left' }, { field: 'match_status', cmp: 'eq', value: 'unmatched' }] },
+  ], result: 'u' });
+  assert.deepEqual(m.rows.map((x) => fmt(x.amount, 'money')), ['99.00']);
 });

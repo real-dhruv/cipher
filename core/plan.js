@@ -15,7 +15,10 @@ const KEYS = {
   join: ['left', 'right', 'on', 'how'],
   match: ['left', 'right', 'on'],
   dupes: ['in', 'keys'],
+  period: ['in', 'field', 'unit', 'as'],
 };
+// Literals the AI may write itself: they are fixed vocabulary, not data.
+const ENUM = { side: ['left', 'right'], match_status: ['matched', 'unmatched', 'ambiguous'] };
 
 class PlanError extends Error {}
 const fail = (msg) => { throw new PlanError(msg); };
@@ -35,12 +38,23 @@ function arr(x, min, max, where) {
   return x;
 }
 
-/** Extract the first JSON object from a model reply (code fences and chatter tolerated). */
+/** The first balanced {...} in a model reply that parses as JSON (code fences and chatter tolerated). */
 export function extractJSON(text) {
-  const s = String(text).slice(0, 50000);
-  const a = s.indexOf('{'), b = s.lastIndexOf('}');
-  if (a < 0 || b <= a) fail('no JSON object in the reply');
-  try { return JSON.parse(s.slice(a, b + 1)); } catch { fail('reply is not valid JSON'); }
+  const t = String(text).slice(0, 50000);
+  for (let a = t.indexOf('{'); a >= 0; a = t.indexOf('{', a + 1)) {
+    let depth = 0, str = false, esc = false;
+    for (let i = a; i < t.length; i++) {
+      const c = t[i];
+      if (str) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') str = false; continue; }
+      if (c === '"') str = true;
+      else if (c === '{') depth++;
+      else if (c === '}' && --depth === 0) {
+        try { const v = JSON.parse(t.slice(a, i + 1)); if (v && typeof v === 'object' && !Array.isArray(v) && ('steps' in v || 'error' in v)) return v; } catch { /* try next { */ }
+        break;
+      }
+    }
+  }
+  fail('no JSON plan in the reply');
 }
 
 /**
@@ -95,12 +109,13 @@ export function validatePlan(plan, tables, params) {
           const blank = c?.cmp === 'blank' || c?.cmp === 'not_blank';
           exactKeys(c, blank ? ['field', 'cmp'] : ['field', 'cmp', 'value'], [], w);
           const t = field(s, c.field, w);
+          const literal = c.value === 0 && NUMERIC.has(t) || ENUM[c.field]?.includes(c.value) && ['eq', 'ne'].includes(c.cmp);
           if (['eq', 'ne'].includes(c.cmp)) {
             if (t === 'date') fail(`${w}: compare dates with fy/quarter/month/year`);
-            param(c.value, t === 'text' ? 'text' : 'number', w);
+            if (!literal) param(c.value, t === 'text' ? 'text' : 'number', w);
           } else if (['gt', 'gte', 'lt', 'lte'].includes(c.cmp)) {
             if (!NUMERIC.has(t)) fail(`${w}: ${c.cmp} needs a number field`);
-            param(c.value, 'number', w);
+            if (!literal) param(c.value, 'number', w);
           } else if (['fy', 'quarter', 'month', 'year'].includes(c.cmp)) {
             if (t !== 'date') fail(`${w}: ${c.cmp} needs a date field`);
             const ok = c.cmp === 'fy' ? /^FY\d{2}(\d{2})?$|^FY\d{2}-\d{2}$/i.test(c.value)
@@ -162,7 +177,7 @@ export function validatePlan(plan, tables, params) {
       }
       case 'limit': {
         const s = src(step.in, at);
-        if (!Number.isInteger(step.n) || step.n < 1 || step.n > 100000) fail(`${at}: n must be 1-100000`);
+        if (!(Number.isInteger(step.n) && step.n >= 1 && step.n <= 100000)) param(step.n, 'number', `${at} n`);
         out = new Map(s);
         break;
       }
@@ -208,6 +223,14 @@ export function validatePlan(plan, tables, params) {
         }
         for (const f of ['side', 'match_status']) out.set(newName(out, f, at), 'text');
         out.set(newName(out, 'match_id', at), 'number');
+        break;
+      }
+      case 'period': {
+        const s = src(step.in, at);
+        if (field(s, step.field, at) !== 'date') fail(`${at}: period needs a date field`);
+        if (!['month', 'quarter', 'fy', 'year'].includes(step.unit)) fail(`${at}: unit must be month|quarter|fy|year`);
+        out = new Map(s);
+        out.set(newName(s, step.as, at), 'text');
         break;
       }
       case 'dupes': {

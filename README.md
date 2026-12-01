@@ -36,10 +36,14 @@ While Cipher is on, the chat site's own text box is locked so nothing gets typed
 
 ## What the AI can ask Cipher to do
 
-A small plan language with nine operations: `filter`, `group` (sum/count/avg/min/max), `derive` (add/sub/mul/div/pct),
-`sort`, `limit`, `select`, `join`, `match` (one-to-one reconciliation with tolerance), `dupes`.
-No code, SQL, URLs or file access are possible; any unknown operation, key, field or value rejects the whole plan.
-The AI cannot even put a literal value in a plan, only refer to your placeholders.
+A small plan language with ten operations: `filter`, `group` (sum/count/avg/min/max), `derive` (add/sub/mul/div/pct),
+`period` (month/quarter/FY/year labels), `sort`, `limit`, `select`, `join`, `match` (one-to-one reconciliation
+with tolerance), `dupes`. No code, SQL, URLs or file access are possible; any unknown operation, key, field or
+value rejects the whole plan. The AI cannot invent values: it refers to your placeholders, and the only literals
+it may write are `0` and the fixed words `left/right/matched/unmatched/ambiguous`.
+
+If a plan breaks a rule, Cipher sends back **only the validator's message** (built without seeing your data) and
+asks once for a fix. Data-dependent errors (e.g. mixed currencies) are shown to you and never sent.
 
 Money is exact (fixed-point, never floating point), rounded half away from zero like Excel. Fiscal years
 (`FY25` = Apr 2024–Mar 2025 by default; the start month is a setting), mixed currencies (refused unless grouped
@@ -58,13 +62,41 @@ paste it into the chat, then paste the reply back into Cipher.
 
 ```
 npm test        # core: privacy invariance, word gate, 5 finance workflows, hostile plans
-npm run e2e     # real extension in Chromium against a fake chat page (npx playwright install chromium first)
+npm run e2e     # real extension in Chromium against a fake chat page, incl. a repair round (npx playwright install chromium first)
+npm run eval -- --tag mytag [--set heldout] [--models claude-opus,gpt-5.6-sol]   # real frontier models
 ```
+
+## Does the AI actually write good plans? (measured, 2026-12-01)
+
+`eval/` holds 29 finance questions over synthetic sales, expenses, bank/ledger and payment data, with answers
+computed by separate plain code (not Cipher's engine), plus a **held-out set of 10** written after all prompt
+changes. Each question goes through the real gate → prompt → model → validator → local engine, and the
+numbers are compared to 2 decimals. Models were called via the `claude` / `codex` CLIs, which see only the outbound prompt.
+
+| version | what changed | Claude Opus 5.5 | GPT-5.6-Sol |
+|---|---|---|---|
+| v0 | first build | 23/29 | 22/29 |
+| v1 | + `period` op, `limit {N1}`, safe literals, worked example | 27/29 | 27/29 |
+| v2 | + finance recipes in prompt, table kinds (bank/ledger/…), sturdier runner | **29/29** | **28/29** |
+| v2 held-out | 10 unseen questions | **10/10** | **10/10** |
+
+In v2 every plan from both models was valid on the first try. Across all runs no model ever produced an unknown
+operation, code, or anything the validator had to block for safety; failures were missing language features
+(fixed in v1) or genuinely ambiguous questions (e.g. `"Travel"` could be a category or a description). Full
+per-question tables: [`eval/results/`](eval/results/).
+
+**Live check (chatgpt.com, logged out, free model, 2026-12-01):** Cipher's fill → send → read-reply logic,
+run inside the real page, produced a plan whose local result matched the independent answer exactly
+(gross margin % by region). That check found and fixed three real bugs the fake page couldn't: ChatGPT's
+composer is now a plain `textarea`, replies aren't always in a code block, and mid-stream text could be
+mistaken for a finished plan. The weaker free model only planned correctly once the prompt included recipes.
 
 ## Honest limits
 
-- **Not verified on the live chatgpt.com / claude.ai yet.** Selectors in `content.js` are best guesses; the
-  e2e test uses a stand-in page. "Do it by hand" works regardless.
+- **Live-checked on logged-out chatgpt.com only.** Not yet on logged-in ChatGPT or claude.ai (not signed in on
+  the test browser), and the packaged extension itself hasn't been run against the live sites; its logic was
+  run inside the live page. Sites change often; "Do it by hand" works regardless.
+- The eval used the `claude`/`codex` CLIs, not the chat websites; web model versions and behaviour can differ.
 - **Site terms.** Having an extension read the AI's reply from the page may conflict with OpenAI's and
   Anthropic's consumer terms on automated extraction. "Do it by hand" avoids it.
 - **The question itself is sent.** Its wording reveals what you are analysing (e.g. "duplicate payments"),

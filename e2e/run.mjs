@@ -28,6 +28,8 @@ const PLAN = { steps: [
   { id: 's4', op: 'derive', in: 's3', as: 'margin', fn: 'pct', left: 'gross_profit', right: 'rev' },
   { id: 's5', op: 'sort', in: 's4', by: 'margin', desc: true }], result: 's5' };
 
+const BAD = { steps: [{ id: 's1', op: 'sort', in: 't1', by: 'salary' }], result: 's1' };
+
 // A stand-in for chatgpt.com with the same composer selectors. It records everything it receives.
 const FAKE = `<!doctype html><body>
 <div id="prompt-textarea" class="ProseMirror" contenteditable="true" style="min-height:40px;border:1px solid;white-space:pre-wrap"></div>
@@ -41,8 +43,10 @@ const FAKE = `<!doctype html><body>
   btn.onclick = () => {
     window.__sent.push(box.innerText); box.innerText = ''; btn.disabled = true;
     const u = document.createElement('pre'); u.textContent = window.__sent.at(-1); document.getElementById('log').append(u);
+    // First reply is a broken plan (unknown field), the repaired reply is correct.
+    const reply = window.__sent.length === 1 ? ${JSON.stringify(JSON.stringify(BAD))} : ${JSON.stringify(JSON.stringify(PLAN))};
     setTimeout(() => { const p = document.createElement('pre'); p.innerHTML = '<code></code>';
-      p.firstChild.textContent = ${JSON.stringify(JSON.stringify(PLAN))}; document.getElementById('log').append(p); }, 800);
+      p.firstChild.textContent = reply; document.getElementById('log').append(p); }, 800);
   };
 </script></body>`;
 
@@ -83,9 +87,12 @@ console.log('result rows', rows);
 assert.deepEqual(rows, [['North', '1,000.20', '600.10', '400.10', '40.00%'], ['South', '2,500.00', '2,000.00', '500.00', '20.00%']]);
 
 const sent = await chat.evaluate(() => window.__sent);
-assert.equal(sent.length, 1);
+assert.equal(sent.length, 2, 'expected the prompt plus one repair round');
 assert.equal(sent[0].trim(), (await panel.textContent('#outbound')).trim());
-for (const bad of [CANARY, 'evil.example', 'Net Sales', 'Zone', 'COGS', '1000.1', '600.05', 'sales.xlsx']) assert.ok(!sent[0].includes(bad), `leaked ${bad}`);
+assert.match(sent[1], /^\[Cipher\] Your plan was rejected: step 1: unknown field "salary"/);
+for (const bad of [CANARY, 'evil.example', 'Net Sales', 'Zone', 'COGS', '1000.1', '600.05', 'sales.xlsx']) {
+  assert.ok(!sent.join('\n').includes(bad), `leaked ${bad}`);
+}
 
 // Provenance on click; the panel itself cannot reach the network.
 await panel.click('#result tbody tr');

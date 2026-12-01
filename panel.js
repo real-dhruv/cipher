@@ -2,8 +2,8 @@
 // only here. This page has no network access (CSP connect-src 'none'); the only text that leaves it is
 // the prompt built by core/gate.js.
 import * as XLSX from './vendor/xlsx.mjs';
-import { ROLES, checkQuestion, buildPrompt } from './core/gate.js';
-import { validatePlan, extractJSON } from './core/plan.js';
+import { ROLES, KINDS, checkQuestion, buildPrompt, buildRepair } from './core/gate.js';
+import { validatePlan, extractJSON, PlanError } from './core/plan.js';
 import { loadTable, run, fmt, toDecimal } from './core/engine.js';
 
 const $ = (id) => document.getElementById(id);
@@ -81,6 +81,9 @@ function renderTables() {
         ...f.wb.SheetNames.map((n) => el('option', { value: n, textContent: n, selected: n === f.sheet })));
       card.append(sel);
     }
+    const kind = el('select', { onchange: () => { f.kind = kind.value; update(); } },
+      ...KINDS.map((k) => el('option', { value: k, textContent: k === 'other' ? 'this table is… (optional)' : `this table is: ${k}`, selected: (f.kind ?? 'other') === k })));
+    card.append(kind);
     if (f.missingFormulas) card.append(el('p', { className: 'error', textContent: `${f.missingFormulas} formula cell(s) have no saved value and will be blank. Open and save the file in Excel first.` }));
     const map = el('div', { className: 'map' });
     (f.aoa[0] ?? []).forEach((h, i) => {
@@ -100,7 +103,7 @@ function renderTables() {
 // ---------- question → outbound prompt ----------
 
 function prepare() {
-  const tables = state.files.map((f, i) => ({ id: `t${i + 1}`, f, roles: Object.values(f.mapping).filter(Boolean) }));
+  const tables = state.files.map((f, i) => ({ id: `t${i + 1}`, f, kind: f.kind ?? 'other', roles: Object.values(f.mapping).filter(Boolean) }));
   const checked = checkQuestion($('q').value);
   const problems = [];
   if (!tables.length) problems.push('Add a table first.');
@@ -136,26 +139,33 @@ function update() {
 
 // ---------- ask, validate, run ----------
 
+async function sendToChat(text) {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    return await chrome.tabs.sendMessage(tab.id, { type: 'ask', text });
+  } catch {
+    return { ok: false, error: 'Open chatgpt.com or claude.ai in this tab (reload it if you just installed Cipher).' };
+  }
+}
+
 async function ask() {
   const prep = state.prep;
   if (!prep) return;
   setStatus('Sending the checked question…');
   $('ask').disabled = true;
-  let res;
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    res = await chrome.tabs.sendMessage(tab.id, { type: 'ask', text: prep.prompt });
-  } catch {
-    res = { ok: false, error: 'Open chatgpt.com or claude.ai in this tab (reload it if you just installed Cipher).' };
+  let res = await sendToChat(prep.prompt);
+  let planError = res?.ok ? execute(res.reply, prep) : null;
+  if (planError) {
+    // One repair round. Only the validator's message goes back; it is built without seeing any data.
+    setStatus('The plan broke a rule. Asking the AI to fix it…');
+    res = await sendToChat(buildRepair(planError));
+    if (res?.ok) execute(res.reply, prep);
   }
   $('ask').disabled = false;
   if (!res?.ok) {
     setStatus(`${res?.error ?? 'Something went wrong.'} You can do it by hand below.`);
     $('manual').open = true;
-    return;
   }
-  setStatus('Plan received. Computing on this computer…');
-  execute(res.reply, prep);
 }
 
 function execute(replyText, prep) {
@@ -178,7 +188,9 @@ function execute(replyText, prep) {
   } catch (e) {
     $('error').textContent = `Nothing was computed. ${e.message}`;
     setStatus('');
+    return e instanceof PlanError ? e.message : null; // data errors (ExecError) are never sent back
   }
+  return null;
 }
 
 function renderResult({ rows, schema }) {
