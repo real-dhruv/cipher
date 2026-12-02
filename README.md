@@ -38,7 +38,7 @@ independently computed ones exactly.
 
 ## Install
 
-1. Clone this repo. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the folder.
+1. Download [**cipher-0.2.0.zip**](https://github.com/real-dhruv/cipher/releases/latest) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the folder.
 2. Open chatgpt.com or claude.ai, click the Cipher icon, switch it **On**.
 3. Add an Excel or CSV file and ask.
 
