@@ -1,142 +1,152 @@
-# <img src="icons/icon128.png" width="32" alt=""> Cipher
-
-[![test](https://github.com/real-dhruv/cipher/actions/workflows/test.yml/badge.svg)](https://github.com/real-dhruv/cipher/actions/workflows/test.yml)
-
-**Use ChatGPT or Claude on confidential spreadsheets, without the spreadsheet ever leaving your computer.**
-
-Finance teams want frontier AI, but company policy says confidential data can't go to it. Cipher splits the
-job in two: **the AI plans, your computer computes.** The AI only ever sees generic column labels and your
-question; it writes a calculation plan in a tiny, checkable language; Cipher validates that plan and runs it
-locally with exact money arithmetic. Your rows, names, numbers, file names and results never leave the device.
-
-It's a Chrome/Edge extension that works on top of the normal chatgpt.com and claude.ai pages.
-
-<p>
-  <img src="docs/1-columns.png" width="260" alt="Label each column with a generic role; only labels are sent">
-  <img src="docs/2-question.png" width="260" alt="Names and numbers in the question become placeholders kept on the computer">
-  <img src="docs/3-result.png" width="260" alt="Exact result computed locally, each row traceable to source rows">
+<p align="center">
+  <img src="docs/hero.png" alt="Cipher. Ask AI. Keep your data." width="100%">
 </p>
 
-<sub>Real extension UI with synthetic data. Left → right: label your columns · the question is checked and
-names/numbers are swapped for placeholders that stay local · exact result, computed on your computer, with source rows.</sub>
+<p align="center">
+  <b>ChatGPT and Claude write the plan. Your laptop runs it. Your spreadsheet never leaves.</b>
+</p>
+
+<p align="center">
+  <a href="https://github.com/real-dhruv/cipher/actions/workflows/test.yml"><img src="https://github.com/real-dhruv/cipher/actions/workflows/test.yml/badge.svg" alt="tests"></a>
+  <img src="https://img.shields.io/badge/eval-29%2F29%20Claude%20·%2028%2F29%20GPT-15803d" alt="eval">
+  <img src="https://img.shields.io/badge/servers-0-15803d" alt="servers: 0">
+  <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-15803d" alt="Manifest V3">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-15803d" alt="MIT"></a>
+</p>
+
+<p align="center">
+  <img src="docs/demo.gif" alt="Cipher answering a margin question about a named customer, with the name kept on the computer" width="440">
+  <br><sub>The real extension. Synthetic data; the AI's reply was stubbed for this recording.</sub>
+</p>
 
 ## How it works
 
-```mermaid
-sequenceDiagram
-  autonumber
-  actor You
-  box rgb(236,253,243) Your computer — nothing in here is sent
-    participant Panel as Cipher panel
-    participant Gate as Gate & plan checker
-    participant Engine as Local engine
-  end
-  participant AI as ChatGPT / Claude
-  You->>Panel: sales.xlsx + "gross margin by region for FY25"
-  Panel->>Gate: question + column labels (never rows)
-  Gate->>AI: fixed template + labels + word-checked question
-  AI-->>Gate: plan: JSON using 10 allowed operations
-  Gate->>Engine: plan, only if every part validates
-  Engine-->>You: exact result + the source rows behind each number
-```
+1. **Drop in a spreadsheet.** It stays on your computer.
+2. **Ask in plain words.** The AI sees only column labels and your question. Names and numbers become placeholders.
+3. **Get exact answers.** The AI writes a plan, Cipher checks it and runs it locally. Every number traces back to its rows.
 
-| | |
-|---|---|
-| **Sent to the AI** | A fixed instruction template · generic labels you chose (`t1 (sales): date(date), revenue(money)…`) · your question, only if every word is on a closed finance word list. `"Quoted names"` and numbers become `{T1}`/`{N1}` placeholders. |
-| **Never sent** | Rows, values, header names, file/sheet names, row counts, results, errors that depend on data. |
-| **What the AI can ask for** | `filter` `group` `derive` `period` `sort` `limit` `select` `join` `match` `dupes`. No code, SQL, URLs or files; it can't even invent values, only refer to your placeholders. |
-| **What runs locally** | Exact fixed-point money (no floats), fiscal years (Apr–Mar by default), one-to-one reconciliation that flags ambiguous matches instead of forcing them, mixed-currency refusal, blanks and divide-by-zero reported, every result row traceable to source rows. |
-
-## Results
-
-**Do frontier models actually write correct plans from labels alone?** Measured on 29 finance questions over
-synthetic sales, expense, bank/ledger and payment data, with answers computed by separate code (not Cipher's
-engine), through the real gate → model → checker → engine path:
+## Proof
 
 | | Claude Opus 5.5 | GPT-5.6-Sol |
-|---|---|---|
-| v0, first build | 23/29 | 22/29 |
-| v1, + `period`, placeholder `limit`, safe literals, worked example | 27/29 | 27/29 |
-| v2, + finance recipes, table kinds | **29/29** | **28/29** |
-| v2 on **10 held-out questions** written after all tuning | **10/10** | **10/10** |
+|---|:-:|:-:|
+| 29 finance questions | **29/29** | **28/29** |
+| 10 questions it had never seen | **10/10** | **10/10** |
+| Unknown or unsafe operations attempted | **0** | **0** |
 
-In v2, every plan from both models was valid on the first try. Across all runs no model produced an unknown
-operation or anything the checker had to block for safety; early failures were missing language features,
-and the one v2 miss was a genuinely ambiguous question. Details: [`eval/results/`](eval/results/).
+Also tested live on **chatgpt.com** and **claude.ai**: both returned correct plans, and the local answers matched
+independently computed ones exactly.
 
-**Live:** on logged-in **claude.ai** and **chatgpt.com** (and the free logged-out ChatGPT), Cipher's send/read
-logic got correct plans whose local results matched the independent answers exactly.
+## Install
 
-## Quick start
+1. Clone this repo. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the folder.
+2. Open chatgpt.com or claude.ai, click the Cipher icon, switch it **On**.
+3. Add an Excel or CSV file and ask.
 
-1. Clone this repo. In `chrome://extensions` (or `edge://extensions`) turn on **Developer mode** → **Load unpacked** → choose the folder.
-2. Open chatgpt.com or claude.ai and click the Cipher icon to open its side panel. Switch it **On**.
-3. Add an Excel/CSV file, say what each column is, and ask a question.
+---
 
-Try it with the synthetic files the tests generate, never with real confidential data until your company has
-approved it. If the chat site changes its page and auto-send stops working, **Do it by hand** (copy prompt → paste
-reply) always works.
+<details>
+<summary><b>What exactly is sent to the AI?</b></summary>
 
-Privacy policy: [PRIVACY.md](PRIVACY.md). Chrome Web Store submission kit (listing text, permission
-justifications, store images): [store/](store/). Build the upload with `npm run package`.
+<br>
 
-## Design ideas worth stealing
+| Sent | Never sent |
+|---|---|
+| A fixed instruction text, the same for everyone | Rows, cell values, results |
+| Generic labels you chose: `t1 (sales): date(date), revenue(money)…` | Your column names, file and sheet names, row counts |
+| Your question, **only if every word is on a closed finance word list**. `"Quoted names"` and numbers become `{T1}`/`{N1}` | Anything that depends on your data, including errors |
+
+You can read the exact text under **"Exactly what will be sent to the AI"** before sending. For the same
+question and labels, it is byte-for-byte identical whatever data is loaded; a test checks this with planted
+canary values. Full detail: [PRIVACY.md](PRIVACY.md).
+</details>
+
+<details>
+<summary><b>Why can't the AI leak or break anything?</b></summary>
+
+<br>
 
 - **Allowlist, not redaction.** Most "private AI" tools send your data and try to scrub secrets out. Cipher builds
-  the outgoing text only from things that were never secret: a fixed template, a fixed label vocabulary and a
-  closed word list. An unknown word blocks the question; it isn't guessed at.
-- **A testable privacy property.** For the same question and labels, the outgoing prompt is byte-for-byte identical
-  whatever data is loaded ([`test/core.test.js`](test/core.test.js) checks this with planted canary values).
-- **A language, not code.** The model composes 10 typed operations; a strict checker rejects anything else. The
-  model can't run code, can't reach files and can't introduce numbers of its own.
-- **Data-free repair.** If a plan breaks a rule, only the checker's message goes back, and the checker never sees
-  data. Errors that depend on data (e.g. mixed currencies) are shown to you and never sent.
-- **The page can't see your data either.** The panel is an extension page the chat site can't read, its CSP is
-  `connect-src 'none'` (it cannot make network requests at all), and the chat box is locked while Cipher is on.
+  the outgoing text only from things that were never secret. An unknown word blocks the question; it isn't guessed at.
+- **A language, not code.** The AI composes 10 typed operations (`filter` `group` `derive` `period` `sort` `limit`
+  `select` `join` `match` `dupes`). A strict checker rejects anything else. No code, SQL, URLs or files, and the AI
+  can't introduce numbers of its own.
+- **Data-free repair.** If a plan breaks a rule, only the checker's message goes back, and the checker never sees data.
+- **The page can't see your data.** The panel is an extension page the chat site can't read, the browser blocks it
+  from all network access (`connect-src 'none'`), and the site's chat box is locked while Cipher is on.
+- **Exact money.** Fixed-point arithmetic (no floats), fiscal years, mixed-currency refusal, ambiguous reconciliation
+  matches flagged instead of forced, and every result row linked to its source rows.
+</details>
 
-## Repo map
+<details>
+<summary><b>How was it evaluated?</b></summary>
+
+<br>
+
+29 finance questions over synthetic sales, expense, bank/ledger and payment data, with answers computed by separate
+code (not Cipher's engine), run through the real gate → model → checker → engine path. Then 10 held-out questions
+written after all tuning.
+
+| | Claude Opus 5.5 | GPT-5.6-Sol |
+|---|:-:|:-:|
+| v0, first build | 23/29 | 22/29 |
+| v1, + `period`, placeholder `limit`, safe literals, worked example | 27/29 | 27/29 |
+| v2, + finance recipes, table types | 29/29 | 28/29 |
+| v2, held-out | 10/10 | 10/10 |
+
+Every early failure was a missing language feature, not a bad plan; the one v2 miss was a genuinely ambiguous
+question. Per-question results: [`eval/results/`](eval/results/). Run it yourself: `npm run eval -- --tag mine`.
+</details>
+
+<details>
+<summary><b>What testing on the real sites found</b></summary>
+
+<br>
+
+- Logged-out ChatGPT uses a plain text box; logged in, it's a rich editor whose button just says "Send".
+- Replies don't always arrive as a code block, so Cipher reads the text after an end marker it adds to every prompt.
+- Half-streamed text could look like a finished plan; now only a complete top-level plan counts.
+- claude.ai turns a long paste into a file attachment, so Cipher types the text instead, and refuses to send unless
+  the box holds exactly its own prompt.
+- The free ChatGPT model declined questions it could answer until the prompt included short finance recipes.
+</details>
+
+<details>
+<summary><b>Limits</b></summary>
+
+<br>
+
+- **Your question is sent.** Its wording shows what you're analysing, never your data. The word list stops accidents,
+  not a determined insider.
+- **It doesn't make a banned tool allowed.** Not legal or compliance advice, and not company-wide DLP.
+- **Site terms.** An extension reading AI replies off the page may conflict with OpenAI's and Anthropic's consumer
+  terms. **Do it by hand** (copy prompt, paste reply) avoids that and keeps working if a site changes.
+- Synthetic data only so far, no independent security review. Excel and CSV only; formulas are read as their last
+  saved value.
+</details>
+
+<details>
+<summary><b>Repo map and commands</b></summary>
+
+<br>
 
 | | |
 |---|---|
 | [`core/gate.js`](core/gate.js) | Word check, placeholders, and the only code that builds outgoing text |
-| [`core/plan.js`](core/plan.js) | Plan language checker (strict keys, types, references, limits) |
-| [`core/engine.js`](core/engine.js) | Local execution: exact money, fiscal periods, joins, reconciliation, provenance |
-| [`panel.js`](panel.js) · [`content.js`](content.js) | Side panel UI · the small script on chatgpt.com/claude.ai that sends and reads |
-| [`eval/`](eval/) | Benchmark (29 + 10 held-out), independent ground truth, runner for real models |
-| [`test/`](test/) · [`e2e/`](e2e/) | Core tests · the real extension in Chromium against a fake chat page; screenshot and store-image generators |
+| [`core/plan.js`](core/plan.js) | Plan checker: strict keys, types, references, limits |
+| [`core/engine.js`](core/engine.js) | Local engine: exact money, fiscal periods, joins, reconciliation, source rows |
+| [`panel.js`](panel.js) · [`content.js`](content.js) | Side panel · the small script on chatgpt.com/claude.ai that sends and reads |
+| [`eval/`](eval/) | Benchmark, independent ground truth, runner for real models |
+| [`test/`](test/) · [`e2e/`](e2e/) | Unit tests · the real extension in Chromium, plus image generators |
 | [`store/`](store/) · [`PRIVACY.md`](PRIVACY.md) | Chrome Web Store kit · privacy policy |
 
 ```
-npm test         # privacy invariance, word gate, 5 finance workflows, hostile plans
-npm run e2e      # real extension end to end incl. a repair round (first: npx playwright install chromium)
-npm run eval -- --tag mytag [--set heldout] [--models claude-opus,gpt-5.6-sol]   # needs the claude / codex CLIs
+npm test          # privacy invariance, word gate, finance workflows, hostile plans
+npm run e2e       # the real extension end to end (first: npx playwright install chromium)
+npm run eval      # real models via the claude / codex CLIs
+npm run package   # Chrome Web Store zip
 ```
+</details>
 
-## Honest limits
+<br>
 
-- **The question itself is sent.** Its wording shows what you're analysing (e.g. "duplicate payments"), just
-  never your data. The word list stops accidents, not a determined insider.
-- **Cipher doesn't make a banned tool allowed.** If your company forbids ChatGPT/Claude or personal accounts,
-  this doesn't change that. It isn't legal or compliance advice and isn't company-wide DLP.
-- **Site terms.** An extension reading AI replies from the page may conflict with OpenAI's and Anthropic's
-  consumer terms on automated extraction. "Do it by hand" avoids it.
-- **Live testing scope.** The send/read logic was run inside the real pages; the packaged extension itself has been
-  tested end to end against a fake chat page (`npm run e2e`). The eval used the `claude`/`codex` CLIs, and web
-  model behaviour can differ.
-- Synthetic data only so far; no independent security review. Excel/CSV only; formulas are read as their last
-  saved value, never recalculated.
-
-## Engineering log: what testing against the real sites found
-
-Things the fake test page couldn't show, each found live and fixed:
-
-- Logged-out ChatGPT's chat box is a plain `textarea`; logged-in it's a rich editor with a button labelled just "Send".
-- Replies don't always arrive as a code block, so Cipher reads the text after an end marker it adds to every prompt.
-- Half-streamed text could look like a finished plan; now only a complete top-level `{steps}`/`{error}` object counts.
-- claude.ai turns a long *paste* into a file attachment. Cipher now inserts text as typed input, and refuses to press
-  send unless the box holds exactly its own prompt.
-- The free ChatGPT model declined questions it could answer until the prompt included short finance recipes.
-
-## License
-
-[MIT](LICENSE). Bundles [SheetJS](https://sheetjs.com) (Apache-2.0, see [`vendor/LICENSE-SheetJS.txt`](vendor/LICENSE-SheetJS.txt)).
+<p align="center"><sub>MIT licensed · bundles <a href="https://sheetjs.com">SheetJS</a> (Apache-2.0)</sub></p>
