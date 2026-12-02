@@ -2,12 +2,13 @@
 // already-checked outbound prompt — and it returns the AI's reply text to the Cipher panel.
 (() => {
   // ponytail: site selectors break when the sites change their HTML; the panel's "by hand" mode is the fallback.
-  // First VISIBLE match wins. Seen live 2026-12-01: logged-out chatgpt.com uses textarea#mobile-composer-prompt
-  // and button[aria-label="Send message"].
+  // First VISIBLE match wins. Seen live: logged-out chatgpt.com = textarea#mobile-composer-prompt + "Send message";
+  // logged-in chatgpt.com = div.ProseMirror + button[aria-label="Send"]; claude.ai = div.ProseMirror[data-testid=chat-input]
+  // + "Send message" (2026-12-01/02).
   const SITES = {
     'chatgpt.com': {
       input: '#prompt-textarea, textarea[id*="composer"], textarea[name="prompt-textarea"], div.ProseMirror[contenteditable="true"]',
-      send: 'button[data-testid="send-button"], #composer-submit-button, button[aria-label="Send message"], button[aria-label="Send prompt"]',
+      send: 'button[data-testid="send-button"], #composer-submit-button, button[aria-label="Send message"], button[aria-label="Send prompt"], button[aria-label="Send"]',
     },
     'claude.ai': {
       input: 'div.ProseMirror[contenteditable="true"], [data-testid="chat-input"], fieldset textarea',
@@ -102,11 +103,14 @@
       if (box instanceof HTMLTextAreaElement) { // React-controlled textarea: use the native setter, then notify
         Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set.call(box, text);
         box.dispatchEvent(new Event('input', { bubbles: true }));
-      } else { // ProseMirror: a paste replaces the selection and keeps newlines
+      } else {
+        // ProseMirror: insert as typed text. (A paste is turned into a file attachment by claude.ai — seen live 2026-12-02.)
         document.execCommand('selectAll');
-        const dt = new DataTransfer();
-        dt.setData('text/plain', text);
-        box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+        if (!document.execCommand('insertText', false, text)) {
+          const dt = new DataTransfer();
+          dt.setData('text/plain', text);
+          box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+        }
       }
     } finally {
       allow = false;

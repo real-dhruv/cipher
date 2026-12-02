@@ -88,7 +88,8 @@ assert.deepEqual(rows, [['North', '1,000.20', '600.10', '400.10', '40.00%'], ['S
 
 const sent = await chat.evaluate(() => window.__sent);
 assert.equal(sent.length, 2, 'expected the prompt plus one repair round');
-assert.equal(sent[0].trim(), (await panel.textContent('#outbound')).trim());
+const squash = (t) => t.replace(/\n\s*\n+/g, '\n').trim(); // typed-in text turns line breaks into paragraphs
+assert.equal(squash(sent[0]), squash(await panel.textContent('#outbound')));
 assert.match(sent[1], /^\[Cipher\] Your plan was rejected: step 1: unknown field "salary"/);
 for (const bad of [CANARY, 'evil.example', 'Net Sales', 'Zone', 'COGS', '1000.1', '600.05', 'sales.xlsx']) {
   assert.ok(!sent.join('\n').includes(bad), `leaked ${bad}`);

@@ -91,11 +91,18 @@ run inside the real page, produced a plan whose local result matched the indepen
 composer is now a plain `textarea`, replies aren't always in a code block, and mid-stream text could be
 mistaken for a finished plan. The weaker free model only planned correctly once the prompt included recipes.
 
+**Live check (logged-in claude.ai and chatgpt.com, 2026-12-02):** both returned a correct bank-vs-ledger
+reconciliation plan (two tables, a private `{N1}`-day tolerance, match-status filters); run locally, both gave
+exactly the 7 unmatched bank rows. Found and fixed two more site quirks: claude.ai turns a long *paste* into a
+file attachment (Cipher now inserts text as typed input, and refuses to send if the box doesn't hold its prompt),
+and logged-in ChatGPT's button is labelled just "Send".
+
 ## Honest limits
 
-- **Live-checked on logged-out chatgpt.com only.** Not yet on logged-in ChatGPT or claude.ai (not signed in on
-  the test browser), and the packaged extension itself hasn't been run against the live sites; its logic was
-  run inside the live page. Sites change often; "Do it by hand" works regardless.
+- **Live-checked 2026-12-02 on logged-in claude.ai and chatgpt.com** (plus logged-out chatgpt.com): Cipher's
+  fill → send → read-reply logic, run inside the real pages, got a correct reconciliation plan from both (7/7
+  unmatched bank rows, matching the independent answer). The packaged extension itself has only run against the
+  fake chat page in `npm run e2e`. Sites change often; "Do it by hand" works regardless.
 - The eval used the `claude`/`codex` CLIs, not the chat websites; web model versions and behaviour can differ.
 - **Site terms.** Having an extension read the AI's reply from the page may conflict with OpenAI's and
   Anthropic's consumer terms on automated extraction. "Do it by hand" avoids it.
