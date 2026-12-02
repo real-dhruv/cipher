@@ -77,6 +77,9 @@ Try it with the synthetic files the tests generate, never with real confidential
 approved it. If the chat site changes its page and auto-send stops working, **Do it by hand** (copy prompt → paste
 reply) always works.
 
+Privacy policy: [PRIVACY.md](PRIVACY.md). Chrome Web Store submission kit (listing text, permission
+justifications, store images): [store/](store/). Build the upload with `npm run package`.
+
 ## Design ideas worth stealing
 
 - **Allowlist, not redaction.** Most "private AI" tools send your data and try to scrub secrets out. Cipher builds
@@ -100,7 +103,8 @@ reply) always works.
 | [`core/engine.js`](core/engine.js) | Local execution: exact money, fiscal periods, joins, reconciliation, provenance |
 | [`panel.js`](panel.js) · [`content.js`](content.js) | Side panel UI · the small script on chatgpt.com/claude.ai that sends and reads |
 | [`eval/`](eval/) | Benchmark (29 + 10 held-out), independent ground truth, runner for real models |
-| [`test/`](test/) · [`e2e/`](e2e/) | Core tests · the real extension in Chromium against a fake chat page |
+| [`test/`](test/) · [`e2e/`](e2e/) | Core tests · the real extension in Chromium against a fake chat page; screenshot and store-image generators |
+| [`store/`](store/) · [`PRIVACY.md`](PRIVACY.md) | Chrome Web Store kit · privacy policy |
 
 ```
 npm test         # privacy invariance, word gate, 5 finance workflows, hostile plans
@@ -135,4 +139,4 @@ Things the fake test page couldn't show, each found live and fixed:
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Bundles [SheetJS](https://sheetjs.com) (Apache-2.0, see [`vendor/LICENSE-SheetJS.txt`](vendor/LICENSE-SheetJS.txt)).

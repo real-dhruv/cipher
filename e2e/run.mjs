@@ -7,7 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 
-const EXT = path.resolve(import.meta.dirname, '..');
+const EXT = process.env.CIPHER_EXT ?? path.resolve(import.meta.dirname, '..'); // CIPHER_EXT=unzipped store package
 const FILE = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'cipher-')), 'sales.xlsx');
 const CANARY = 'CANARY-ACME-7731';
 // Synthetic confidential workbook.

@@ -1,12 +1,13 @@
 {
   "name": "cipher",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "test": "node --test",
     "e2e": "node e2e/run.mjs",
-    "eval": "node eval/run.mjs"
+    "eval": "node eval/run.mjs",
+    "package": "rm -rf dist && mkdir -p dist && zip -qr dist/cipher-$npm_package_version.zip manifest.json background.js content.js panel.html panel.css panel.js core vendor icons/icon16.png icons/icon32.png icons/icon48.png icons/icon128.png -x \"*.DS_Store\" && unzip -l dist/*.zip | tail -1"
   },
   "devDependencies": {
     "playwright": "^1.65.1"

@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Cipher — private finance analysis for ChatGPT & Claude",
-  "version": "0.1.0",
-  "description": "Ask ChatGPT or Claude finance questions about your spreadsheets. Your files never leave your computer: the AI only plans, Cipher computes locally.",
+  "name": "Cipher: private spreadsheet analysis with AI",
+  "version": "0.2.0",
+  "description": "Ask ChatGPT or Claude about your spreadsheets. The file never leaves your computer: the AI only plans, Cipher computes locally.",
   "minimum_chrome_version": "116",
   "permissions": [
     "sidePanel",
@@ -46,5 +46,7 @@
     "32": "icons/icon32.png",
     "48": "icons/icon48.png",
     "128": "icons/icon128.png"
-  }
+  },
+  "short_name": "Cipher",
+  "homepage_url": "https://github.com/real-dhruv/cipher"
 }
