@@ -2,7 +2,7 @@
 // only here. This page has no network access (CSP connect-src 'none'); the only text that leaves it is
 // the prompt built by core/gate.js.
 import * as XLSX from './vendor/xlsx.mjs';
-import { ROLES, KINDS, checkQuestion, buildPrompt, buildRepair } from './core/gate.js';
+import { ROLES, KINDS, checkQuestion, buildPrompt, buildRepair, isWordPrefix } from './core/gate.js';
 import { validatePlan, extractJSON, PlanError } from './core/plan.js';
 import { loadTable, run, fmt, toDecimal } from './core/engine.js';
 
@@ -102,6 +102,14 @@ function renderTables() {
 
 // ---------- question → outbound prompt ----------
 
+// Mid-word or inside an open quote: not an error yet.
+function typing(q, checked) {
+  if ((q.match(/"/g) ?? []).length % 2) return true;
+  const last = q.match(/[\p{L}][\p{L}\p{N}'-]*$/u)?.[0].toLowerCase();
+  const words = checked.blocked.filter((b) => !b.startsWith('('));
+  return !!last && words.length === 1 && words[0].toLowerCase() === last && isWordPrefix(last);
+}
+
 function prepare() {
   const tables = state.files.map((f, i) => ({ id: `t${i + 1}`, f, kind: f.kind ?? 'other', roles: Object.values(f.mapping).filter(Boolean) }));
   const checked = checkQuestion($('q').value);
@@ -113,6 +121,7 @@ function prepare() {
     if (new Set(t.roles).size !== t.roles.length) problems.push(`${t.id}: each label can be used for only one column.`);
   }
   if (!$('q').value.trim()) { if (tables.length) todo.push('Type a question.'); }
+  else if (!checked.ok && typing($('q').value, checked)) todo.push('…');
   else if (!checked.ok) problems.push(`Not allowed: ${checked.blocked.join(', ')}. Use finance words; put names in "quotes".`);
   if (todo.length || problems.length) return { todo, problems, checked };
   return { checked, tables, prompt: buildPrompt(checked, tables) };
@@ -126,7 +135,7 @@ function update() {
   if (p.problems?.length) qc.append(el('span', { className: 'blocked', textContent: p.problems.join(' ') }));
   else if (p.todo?.length) qc.append(el('span', { textContent: p.todo.join(' ') }));
   else {
-    qc.append(el('span', { className: 'ok', textContent: '✓ Will send: ' }), el('span', { textContent: p.checked.text }));
+    qc.append(el('div', { className: 'sent' }, el('span', { className: 'ok', textContent: '✓ Will send: ' }), el('span', { textContent: p.checked.text })));
     const vals = Object.entries(p.checked.params);
     if (vals.length) qc.append(el('div', { className: 'kept', textContent: `Kept on this computer: ${vals.map(([k, v]) => `{${k}} = ${v.value}`).join(', ')}` }));
   }
@@ -227,7 +236,7 @@ function renderResult({ rows, schema }) {
   const head = el('thead', {}, el('tr', {}, ...fields.map((f) => el('th', { className: numeric(schema.get(f)) ? 'num' : '', textContent: f.replace(/_/g, ' ') }))));
   const body = el('tbody');
   for (const r of rows.slice(0, 1000)) {
-    body.append(el('tr', { onclick: () => { $('src').textContent = describeSources(r._src); } },
+    body.append(el('tr', { onclick: (e) => { body.querySelector('.picked')?.classList.remove('picked'); e.currentTarget.classList.add('picked'); $('src').textContent = describeSources(r._src); } },
       ...fields.map((f) => el('td', { className: numeric(schema.get(f)) ? 'num' : '', textContent: fmt(r[f], schema.get(f)) }))));
   }
   $('result').replaceChildren(head, body);

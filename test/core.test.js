@@ -197,3 +197,10 @@ test('period labels, placeholder limits and the only allowed literals', () => {
   ], result: 'u' });
   assert.deepEqual(m.rows.map((x) => fmt(x.amount, 'money')), ['99.00']);
 });
+
+test('mid-word typing is not flagged, finished unknown words are', async () => {
+  const { isWordPrefix } = await import('../core/gate.js');
+  assert.equal(isWordPrefix('gro'), true);
+  assert.equal(isWordPrefix('acme'), false);
+  assert.equal(isWordPrefix(''), false);
+});

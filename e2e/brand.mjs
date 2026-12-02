@@ -51,7 +51,7 @@ await hero.screenshot({ path: path.join(DOCS, 'hero.png') });
 await browser.close();
 console.log('hero ok');
 
-// ---------- demo gif ----------
+// ---------- demo gif: the AI's view (left) next to the real Cipher panel (right) ----------
 const aoa = CASES.find((c) => c.id === 'S3').data.t1.aoa.map((r, i) => (i ? r.map((v, j) => (j >= 4 ? Number(v) : v)) : r));
 const wb = XLSX.utils.book_new();
 XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aoa), 'Sales');
@@ -69,11 +69,12 @@ const FAKE = `<!doctype html><body><div id="prompt-textarea" class="ProseMirror"
 const box=document.getElementById('prompt-textarea'),btn=document.querySelector('button');
 box.addEventListener('input',()=>{btn.disabled=!box.innerText.trim();});
 btn.onclick=()=>{const u=document.createElement('pre');u.textContent=box.innerText;document.getElementById('log').append(u);box.innerText='';
-setTimeout(()=>{const p=document.createElement('pre');p.textContent=${JSON.stringify(JSON.stringify(PLAN))};document.getElementById('log').append(p);},900);};
+setTimeout(()=>{const p=document.createElement('pre');p.textContent=${JSON.stringify(JSON.stringify(PLAN))};document.getElementById('log').append(p);},1500);};
 </script></body>`;
 
+const PW = 420, PH = 600;
 const ctx = await chromium.launchPersistentContext('', { channel: 'chromium', headless: true,
-  viewport: { width: 400, height: 720 }, deviceScaleFactor: 2,
+  viewport: { width: PW, height: PH }, deviceScaleFactor: 2, colorScheme: 'light',
   args: [`--disable-extensions-except=${ROOT}`, `--load-extension=${ROOT}`] });
 let [sw] = ctx.serviceWorkers(); sw ??= await ctx.waitForEvent('serviceworker');
 await ctx.route('https://chatgpt.com/**', (r) => r.fulfill({ contentType: 'text/html', body: FAKE }));
@@ -81,37 +82,84 @@ const panel = await ctx.newPage();
 await panel.goto(`chrome-extension://${sw.url().split('/')[2]}/panel.html`);
 const chat = await ctx.newPage();
 await chat.goto('https://chatgpt.com/');
+const stage = await ctx.newPage();
+await stage.setViewportSize({ width: 1280, height: 800 });
+
+const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const hl = (t) => esc(t).replace(/\{[TN]\d+\}/g, (m) => `<b style="background:#15803d;color:#fff;border-radius:5px;padding:0 4px">${m}</b>`);
+// What the chat site actually received, read back from the page, cut to the parts that vary.
+const chatView = async () => {
+  const log = await chat.$$eval('#log pre', (ps) => ps.map((p) => p.textContent));
+  if (!log.length) return `<div style="margin:auto;text-align:center;color:#6b7f78;font-size:19px">${lock.replace(/width="16" height="16"/, 'width="34" height="34"')}<div style="margin-top:12px">Nothing has been sent.</div></div>`;
+  const sent = log[0];
+  const part = (name) => sent.split(`\n${name}`)[1].split('\n\n')[0].trim();
+  const reply = log[1] ? JSON.parse(log[1]).steps.map((s) => `{"op":"${s.op}"${s.where ? ',"where":[{"field":"customer","value":"{T1}"},…]' : ''}${s.by ? `,"by":${JSON.stringify(s.by)}` : ''}${s.fn ? `,"fn":"${s.fn}"` : ''}…}`).join('\n') : null;
+  return `<div style="align-self:flex-end;max-width:88%;background:#eef2ef;border-radius:18px 18px 4px 18px;padding:16px 18px;font:14px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;color:#1d2a24">
+      <div style="font:italic 14px ${FONT};color:#6b7f78;margin-bottom:8px">[Cipher] fixed instructions, identical for every user…</div>
+      <div style="color:#6b7f78">TABLES</div><div>${hl(part('TABLES'))}</div>
+      <div style="color:#6b7f78;margin-top:8px">QUESTION</div><div style="font-size:16px">${hl(part('QUESTION'))}</div></div>
+    ${reply ? `<div style="align-self:flex-start;max-width:92%;margin-top:16px;padding:4px 2px;font:13px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace;color:#36504a;white-space:pre">${hl(reply)}</div>`
+      : `<div style="align-self:flex-start;margin-top:18px;color:#6b7f78;font-size:15px">AI is writing a plan…</div>`}
+    <div style="margin-top:auto;align-self:center;display:flex;gap:8px;color:#15803d;font:700 13px ${FONT};letter-spacing:.1em;text-transform:uppercase">${lock} No rows · no names · no amounts</div>`;
+};
 
 const frames = [];
-const scrollTo = (sel) => panel.evaluate((s) => window.scrollTo(0, s ? document.querySelector(s).getBoundingClientRect().top + scrollY - 10 : 0), sel);
-const frame = async (seconds) => {
+const shoot = async (seconds, html) => {
   const f = path.join(TMP, `f${String(frames.length).padStart(3, '0')}.png`);
-  await panel.screenshot({ path: f });
+  await stage.setContent(html);
+  await stage.screenshot({ path: f });
   frames.push([f, seconds]);
 };
-await frame(1.4);
+const scene = async (seconds, step, title) => {
+  const shot = b64(await panel.screenshot());
+  await shoot(seconds, `<body style="margin:0;width:1280px;height:800px;box-sizing:border-box;padding:40px 70px;font-family:${FONT};color:#0b2e1a;
+    background:radial-gradient(circle at 15% 0%,#fff 0,#f1f8f3 50%,#dcefe3 100%)">
+    <div style="display:flex;align-items:center;gap:18px;height:70px;margin-bottom:30px">
+      <span style="font:800 15px ${FONT};color:#15803d;background:#15803d1a;border-radius:99px;padding:6px 14px">${step} / 4</span>
+      <h1 style="margin:0;font-size:44px;letter-spacing:-.03em;font-weight:800">${title}</h1></div>
+    <div style="display:flex;gap:40px;height:${PH}px">
+      <div style="flex:1;display:flex;flex-direction:column;background:#fff;border-radius:18px;box-shadow:0 24px 60px #0b2e1a26;border:1px solid #0b2e1a14;overflow:hidden">
+        <div style="display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid #0b2e1a12;color:#6b7f78;font-size:14px">
+          <i style="width:11px;height:11px;border-radius:50%;background:#e2e8e4"></i><i style="width:11px;height:11px;border-radius:50%;background:#e2e8e4"></i><i style="width:11px;height:11px;border-radius:50%;background:#e2e8e4"></i>
+          <span style="margin-left:10px">What the AI chat receives</span></div>
+        <div style="flex:1;display:flex;flex-direction:column;padding:24px">${await chatView()}</div></div>
+      <img src="${shot}" width="${PW}" height="${PH}" style="border-radius:18px;box-shadow:0 24px 60px #0b2e1a33;border:1px solid #0b2e1a1a">
+    </div></body>`);
+};
+const scrollTo = (sel) => panel.evaluate((s) => window.scrollTo(0, s ? document.querySelector(s).getBoundingClientRect().top + scrollY - 10 : 0), sel);
+const card = (seconds, sub) => shoot(seconds, `<body style="margin:0;width:1280px;height:800px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;
+  font-family:${FONT};color:#0b2e1a;background:radial-gradient(circle at 50% 30%,#fff 0,#f1f8f3 50%,#dcefe3 100%)">
+  <div style="display:flex;align-items:center;gap:16px;font:800 34px ${FONT}"><img src="${ICON}" width="64" height="64">Cipher</div>
+  <h1 style="margin:0;font-size:92px;line-height:1;letter-spacing:-.04em;font-weight:800;text-align:center">Ask AI.<br><span style="color:#15803d">Keep your data.</span></h1>
+  <p style="margin:0;font-size:26px;color:#36504a">${sub}</p></body>`);
+
+await card(2.2, 'ChatGPT and Claude, without uploading your spreadsheet.');
 await panel.check('#on');
-await frame(0.9);
 await panel.setInputFiles('#file', FILE);
 await panel.selectOption('.table select', 'sales');
-await frame(2.2);
+await scene(2.6, 1, 'Add a spreadsheet. It stays on your laptop.');
 await scrollTo('#q');
-for (let i = 4; i < QUESTION.length; i += 4) { await panel.fill('#q', QUESTION.slice(0, i)); await frame(0.07); }
+await panel.focus('#q');
+for (let i = 3; i < QUESTION.length; i += 3) { await panel.fill('#q', QUESTION.slice(0, i)); await scene(0.07, 2, 'Ask in plain words.'); }
 await panel.fill('#q', QUESTION);
-await frame(3.2);
+await scene(2.8, 2, 'Names and numbers become placeholders.');
 await panel.click('#ask');
-await frame(1.0);
+await scrollTo('#q');
+await scene(2.0, 3, 'The AI sees labels and a question. Nothing else.');
+await chat.waitForSelector('#log pre:nth-child(2)');
+await scene(2.6, 3, 'It writes a plan. It never sees a row.');
 await panel.waitForSelector('#result tbody tr');
 await panel.click('#result tbody tr');
 await scrollTo('#resultSec');
-await frame(4.2);
+await scene(4.0, 4, 'Your laptop does the maths. Exactly.');
+await card(2.6, 'Free and open source · github.com/real-dhruv/cipher');
 await ctx.close();
 
 const list = path.join(TMP, 'frames.txt');
 fs.writeFileSync(list, frames.map(([f, d]) => `file '${f}'\nduration ${d}`).join('\n') + `\nfile '${frames.at(-1)[0]}'\n`);
 const palette = path.join(TMP, 'palette.png');
-const scale = 'scale=440:-1:flags=lanczos';
+const scale = `scale=${process.env.GIF_W ?? 960}:-1:flags=lanczos`;
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-vf', `${scale},palettegen=stats_mode=diff`, palette]);
 execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', list, '-i', palette,
   '-lavfi', `${scale}[x];[x][1:v]paletteuse=dither=none:diff_mode=rectangle`, '-loop', '0', path.join(DOCS, 'demo.gif')]);
-console.log('demo ok', frames.length, 'frames', (fs.statSync(path.join(DOCS, 'demo.gif')).size / 1e6).toFixed(2), 'MB');
+console.log('demo ok', frames.length, 'frames', (fs.statSync(path.join(DOCS, 'demo.gif')).size / 1e6).toFixed(2), 'MB', TMP);

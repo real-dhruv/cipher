@@ -76,6 +76,9 @@ function scaleDecimal(s, mult) {
  * Check a typed question. Numbers and "quoted text" become placeholders ({N1}, {T1}) whose
  * values stay local. Every other word must be on the closed list, or the question is blocked.
  */
+// True while `w` could still become an allowed word (the user is mid-word): the panel stays quiet instead of flagging it.
+export const isWordPrefix = (w) => w.length > 0 && [...WORDS, ...Object.keys(ROLES)].some((x) => x.startsWith(w));
+
 export function checkQuestion(question) {
   const blocked = [];
   const params = {};

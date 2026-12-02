@@ -15,9 +15,18 @@
 </p>
 
 <p align="center">
-  <img src="docs/demo.gif" alt="Cipher answering a margin question about a named customer, with the name kept on the computer" width="440">
-  <br><sub>The real extension. Synthetic data; the AI's reply was stubbed for this recording.</sub>
+  <img src="docs/demo.gif" alt="Left: the only text the AI chat receives, column labels and a question with the customer name replaced by {T1}. Right: the Cipher panel computing exact margins locally." width="100%">
+  <br><sub>The real extension and the real text it sends. Synthetic data; the AI's reply was stubbed for this recording.</sub>
 </p>
+
+## Pasting your file into ChatGPT vs. Cipher
+
+| | Paste the spreadsheet | Cipher |
+|---|:-:|:-:|
+| The AI sees your rows | Yes | **Never** |
+| Client names and amounts | Sent | **Stay as `{T1}`** |
+| The maths | The model's guess | **Exact, on your laptop** |
+| Where each number came from | You hope | **Click a row, see its source rows** |
 
 ## How it works
 
@@ -38,7 +47,7 @@ independently computed ones exactly.
 
 ## Install
 
-1. Download [**cipher-0.2.0.zip**](https://github.com/real-dhruv/cipher/releases/latest) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the folder.
+1. Download [**cipher-0.2.1.zip**](https://github.com/real-dhruv/cipher/releases/latest) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the folder.
 2. Open chatgpt.com or claude.ai, click the Cipher icon, switch it **On**.
 3. Add an Excel or CSV file and ask.
 
