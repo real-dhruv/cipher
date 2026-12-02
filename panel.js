@@ -105,28 +105,30 @@ function renderTables() {
 function prepare() {
   const tables = state.files.map((f, i) => ({ id: `t${i + 1}`, f, kind: f.kind ?? 'other', roles: Object.values(f.mapping).filter(Boolean) }));
   const checked = checkQuestion($('q').value);
-  const problems = [];
-  if (!tables.length) problems.push('Add a table first.');
+  const todo = []; // not done yet: shown neutrally
+  const problems = []; // something to fix: shown in red
+  if (!tables.length) todo.push('Add a table, then ask a question.');
   for (const t of tables) {
-    if (!t.roles.length) problems.push(`Pick at least one column for ${t.id}.`);
+    if (!t.roles.length) todo.push(`Pick at least one column label for ${t.id}.`);
     if (new Set(t.roles).size !== t.roles.length) problems.push(`${t.id}: each label can be used for only one column.`);
   }
-  if (!$('q').value.trim()) problems.push('Type a question.');
+  if (!$('q').value.trim()) { if (tables.length) todo.push('Type a question.'); }
   else if (!checked.ok) problems.push(`Not allowed: ${checked.blocked.join(', ')}. Use finance words; put names in "quotes".`);
-  if (problems.length) return { problems, checked };
+  if (todo.length || problems.length) return { todo, problems, checked };
   return { checked, tables, prompt: buildPrompt(checked, tables) };
 }
 
 function update() {
   const p = prepare();
-  state.prep = p.problems ? null : p;
+  state.prep = p.prompt ? p : null;
   const qc = $('qcheck');
   qc.replaceChildren();
-  if (p.problems) qc.append(el('span', { className: 'blocked', textContent: p.problems.join(' ') }));
+  if (p.problems?.length) qc.append(el('span', { className: 'blocked', textContent: p.problems.join(' ') }));
+  else if (p.todo?.length) qc.append(el('span', { textContent: p.todo.join(' ') }));
   else {
     qc.append(el('span', { className: 'ok', textContent: '✓ Will send: ' }), el('span', { textContent: p.checked.text }));
     const vals = Object.entries(p.checked.params);
-    if (vals.length) qc.append(el('div', { textContent: `Kept on this computer: ${vals.map(([k, v]) => `{${k}} = ${v.value}`).join(', ')}` }));
+    if (vals.length) qc.append(el('div', { className: 'kept', textContent: `Kept on this computer: ${vals.map(([k, v]) => `{${k}} = ${v.value}`).join(', ')}` }));
   }
   $('outbound').textContent = state.prep?.prompt ?? '';
   $('ask').disabled = !state.on || !state.prep;
@@ -139,12 +141,25 @@ function update() {
 
 // ---------- ask, validate, run ----------
 
+const CHAT_URLS = ['https://chatgpt.com/*', 'https://claude.ai/*'];
+
+// The chat tab to use: the active tab if it is a chat site, else the most recently used chat tab.
+async function chatTab() {
+  const [active] = await chrome.tabs.query({ active: true, lastFocusedWindow: true, url: CHAT_URLS });
+  if (active) return active;
+  const tabs = await chrome.tabs.query({ url: CHAT_URLS });
+  return tabs.sort((a, b) => (b.lastAccessed ?? 0) - (a.lastAccessed ?? 0))[0] ?? null;
+}
+
 async function sendToChat(text) {
+  const tab = await chatTab();
+  if (!tab) return { ok: false, error: 'Open chatgpt.com or claude.ai in a tab first.' };
+  const host = new URL(tab.url).hostname;
+  setStatus(`Sending to ${host}… (only the text shown under "Exactly what will be sent")`);
   try {
-    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     return await chrome.tabs.sendMessage(tab.id, { type: 'ask', text });
   } catch {
-    return { ok: false, error: 'Open chatgpt.com or claude.ai in this tab (reload it if you just installed Cipher).' };
+    return { ok: false, error: `Couldn't reach ${host}. Reload that tab once (needed after installing Cipher).` };
   }
 }
 
@@ -193,17 +208,31 @@ function execute(replyText, prep) {
   return null;
 }
 
+// "sales.xlsx row 17", "sales.xlsx row 18" → "sales.xlsx rows 17, 18"
+function describeSources(src) {
+  const byFile = new Map();
+  for (const ref of src) {
+    const m = /^(.*) row (\d+)$/.exec(ref);
+    const [file, row] = m ? [m[1], m[2]] : [ref, ''];
+    if (!byFile.has(file)) byFile.set(file, []);
+    byFile.get(file).push(row);
+  }
+  const parts = [...byFile].map(([file, rows]) => `${file} rows ${rows.slice(0, 60).join(', ')}${rows.length > 60 ? `, … (+${rows.length - 60})` : ''}`);
+  return `From ${src.length} source row${src.length === 1 ? '' : 's'}: ${parts.join('; ')}`;
+}
+
 function renderResult({ rows, schema }) {
   const fields = [...schema.keys()];
   const numeric = (t) => ['money', 'number', 'percent'].includes(t);
-  const head = el('thead', {}, el('tr', {}, ...fields.map((f) => el('th', { textContent: f }))));
+  const head = el('thead', {}, el('tr', {}, ...fields.map((f) => el('th', { className: numeric(schema.get(f)) ? 'num' : '', textContent: f.replace(/_/g, ' ') }))));
   const body = el('tbody');
   for (const r of rows.slice(0, 1000)) {
-    body.append(el('tr', { onclick: () => { $('src').textContent = `From ${r._src.length} source row(s):\n${r._src.slice(0, 50).join('\n')}${r._src.length > 50 ? '\n…' : ''}`; } },
+    body.append(el('tr', { onclick: () => { $('src').textContent = describeSources(r._src); } },
       ...fields.map((f) => el('td', { className: numeric(schema.get(f)) ? 'num' : '', textContent: fmt(r[f], schema.get(f)) }))));
   }
   $('result').replaceChildren(head, body);
   if (rows.length > 1000) $('notes').append(el('li', { textContent: `Showing the first 1000 of ${rows.length} rows; export has all.` }));
+  $('resultSec').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function exportXlsx() {

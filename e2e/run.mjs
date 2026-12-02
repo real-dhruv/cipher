@@ -79,7 +79,7 @@ assert.equal(await chat.innerText('#prompt-textarea'), '');
 assert.equal(await chat.evaluate(() => window.__keys), 0, 'page saw keystrokes');
 assert.equal(await chat.isVisible('text=Cipher is on'), true);
 
-await chat.bringToFront();
+// No bringToFront: the panel must find the chat tab itself even when it is not the active tab.
 await panel.click('#ask');
 await panel.waitForSelector('#result tbody tr', { timeout: 15000 });
 const rows = await panel.$$eval('#result tbody tr', (trs) => trs.map((tr) => [...tr.children].map((td) => td.textContent)));
@@ -97,7 +97,7 @@ for (const bad of [CANARY, 'evil.example', 'Net Sales', 'Zone', 'COGS', '1000.1'
 
 // Provenance on click; the panel itself cannot reach the network.
 await panel.click('#result tbody tr');
-assert.match(await panel.textContent('#src'), /sales\.xlsx row 2\nsales\.xlsx row 4/);
+assert.equal(await panel.textContent('#src'), 'From 2 source rows: sales.xlsx rows 2, 4');
 const netBlocked = await panel.evaluate(() => fetch('https://example.com').then(() => false, () => true));
 assert.equal(netBlocked, true, 'panel could reach the network');
 
