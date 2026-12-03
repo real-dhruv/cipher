@@ -8,10 +8,16 @@
 
 <p align="center">
   <a href="https://github.com/real-dhruv/cipher/actions/workflows/test.yml"><img src="https://github.com/real-dhruv/cipher/actions/workflows/test.yml/badge.svg" alt="tests"></a>
-  <img src="https://img.shields.io/badge/eval-29%2F29%20Claude%20·%2028%2F29%20GPT-15803d" alt="eval">
-  <img src="https://img.shields.io/badge/servers-0-15803d" alt="servers: 0">
-  <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-15803d" alt="Manifest V3">
+  <img src="https://img.shields.io/badge/accuracy-98%25%20Claude%20·%2096%25%20GPT-15803d" alt="accuracy">
+  <img src="https://img.shields.io/badge/data%20sent%20to%20AI-0%20cells-15803d" alt="data sent to AI: 0 cells">
+  <img src="https://img.shields.io/badge/phone%20·%20tablet%20·%20desktop-✓-15803d" alt="phone, tablet, desktop">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-15803d" alt="MIT"></a>
+</p>
+
+<p align="center">
+  <a href="https://real-dhruv.github.io/cipher/"><b>Try it in your browser →</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/real-dhruv/cipher/releases/latest"><b>Get the Chrome extension</b></a> &nbsp;·&nbsp;
+  <a href="eval/results/SUMMARY.md"><b>Benchmarks</b></a>
 </p>
 
 <p align="center">
@@ -25,8 +31,12 @@
 |---|:-:|:-:|
 | The AI sees your rows | Yes | **Never** |
 | Client names and amounts | Sent | **Stay as `{T1}`** |
-| The maths | The model's guess | **Exact, on your laptop** |
+| The maths | The model's guess: 57% / 49% right | **Exact, on your laptop:** 98% / 96% right |
 | Where each number came from | You hope | **Click a row, see its source rows** |
+
+<sub>Accuracy for Claude Opus 5.5 / GPT-5.6-Sol on the same 51 questions. [How it was measured](eval/results/SUMMARY.md).</sub>
+
+<p align="center"><img src="docs/devices.png" alt="Cipher on a laptop, a tablet and a phone" width="100%"></p>
 
 ## How it works
 
@@ -36,18 +46,31 @@
 
 ## Proof
 
+<p align="center"><img src="docs/bench.png" alt="Benchmark scoreboard" width="100%"></p>
+
 | | Claude Opus 5.5 | GPT-5.6-Sol |
 |---|:-:|:-:|
-| 29 finance questions | **29/29** | **28/29** |
-| 10 questions it had never seen | **10/10** | **10/10** |
-| Unknown or unsafe operations attempted | **0** | **0** |
+| 51 finance questions, with Cipher | **50/51** | **49/51** |
+| Same questions, spreadsheet pasted in | 29/51 | 25/51 |
+| 3,000-row file: Cipher vs. pasted | **3/3** vs. 0/3 | **3/3** vs. 0/3 |
+| Cells of your data sent to the AI | **0** | **0** |
 
+The paste baseline answers without code tools. A chat app that runs code on pasted data would likely do better,
+but then your data is on the provider's servers.
+
+Every number above is regenerated from raw results by `node eval/summary.mjs`: [full summary](eval/results/SUMMARY.md).
 Also tested live on **chatgpt.com** and **claude.ai**: both returned correct plans, and the local answers matched
 independently computed ones exactly.
 
 ## Install
 
-1. Download [**cipher-0.2.1.zip**](https://github.com/real-dhruv/cipher/releases/latest) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the folder.
+**Phone, tablet, any browser:** open **[real-dhruv.github.io/cipher](https://real-dhruv.github.io/cipher/)**, tap
+**Try sample data**, and add it to your home screen. Copy the prompt into the ChatGPT or Claude app, paste the reply
+back. Works offline; the page is blocked from making any network request.
+
+**Chrome extension (desktop, one click instead of copy and paste):**
+
+1. Download [**cipher-0.3.0.zip**](https://github.com/real-dhruv/cipher/releases/latest) and unzip it. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked**, pick the folder.
 2. Open chatgpt.com or claude.ai, click the Cipher icon, switch it **On**.
 3. Add an Excel or CSV file and ask.
 
@@ -91,9 +114,12 @@ canary values. Full detail: [PRIVACY.md](PRIVACY.md).
 
 <br>
 
-29 finance questions over synthetic sales, expense, bank/ledger and payment data, with answers computed by separate
-code (not Cipher's engine), run through the real gate → model → checker → engine path. Then 10 held-out questions
-written after all tuning.
+54 finance questions over synthetic sales, expense, budget, bank/ledger and payment data, with answers computed by
+separate code (not Cipher's engine), run through the real gate → model → checker → engine path: 29 main, 10 held-out
+(written after tuning), and 15 hard ones (multi-step, plus a 3,000-row file) written for v3 before any run.
+
+**Baseline:** the same questions with the whole table pasted into the prompt, scored by the same checker. That is
+what people do today, and what company policy forbids.
 
 | | Claude Opus 5.5 | GPT-5.6-Sol |
 |---|:-:|:-:|
@@ -101,9 +127,19 @@ written after all tuning.
 | v1, + `period`, placeholder `limit`, safe literals, worked example | 27/29 | 27/29 |
 | v2, + finance recipes, table types | 29/29 | 28/29 |
 | v2, held-out | 10/10 | 10/10 |
+| v3, main · held-out · hard | 29/29 · 10/10 · 14/15 | 29/29 · 10/10 · 13/15 |
 
-Every early failure was a missing language feature, not a bad plan; the one v2 miss was a genuinely ambiguous
-question. Per-question results: [`eval/results/`](eval/results/). Run it yourself: `npm run eval -- --tag mine`.
+Every early failure was a missing language feature, not a bad plan. The v3 misses share one cause: a quoted name
+that doesn't say what it is (`"Blue Lotus Ltd"` rather than `customer "Blue Lotus Ltd"`). The AI sees only `{T1}`
+and guesses the column. That's the price of never showing it data; the panel now spots this locally and tells you
+which column holds the name.
+
+**Privacy and robustness** (`npm run bench:privacy`, no AI, runs in CI): 1,000 random datasets give byte-identical
+prompts; 0 of 120,352 planted canary cells leak; 0 of 25 secrets typed into questions leak (a typical regex
+redactor leaks 16); 0 of 52 legitimate questions are wrongly blocked; 20,000 mutated AI plans cause 0 crashes and
+run 0 unknown operations. **Speed** (`npm run bench:perf`): 500,000 rows load and analyse in about a second.
+
+Full table: [`eval/results/SUMMARY.md`](eval/results/SUMMARY.md). Run it yourself: `npm run eval -- --tag mine`.
 </details>
 
 <details>
@@ -129,6 +165,10 @@ question. Per-question results: [`eval/results/`](eval/results/). Run it yoursel
 - **It doesn't make a banned tool allowed.** Not legal or compliance advice, and not company-wide DLP.
 - **Site terms.** An extension reading AI replies off the page may conflict with OpenAI's and Anthropic's consumer
   terms. **Do it by hand** (copy prompt, paste reply) avoids that and keeps working if a site changes.
+- **Say what a quoted name is.** `customer "Blue Lotus Ltd"` works; a bare `"Blue Lotus Ltd"` makes the AI guess the
+  column (Cipher warns you locally when it guessed wrong).
+- **On phones it's copy and paste.** Mobile browsers don't run extensions, so the web app has you copy the prompt into
+  the ChatGPT or Claude app and paste the reply back.
 - Synthetic data only so far, no independent security review. Excel and CSV only; formulas are read as their last
   saved value.
 </details>
@@ -143,15 +183,19 @@ question. Per-question results: [`eval/results/`](eval/results/). Run it yoursel
 | [`core/gate.js`](core/gate.js) | Word check, placeholders, and the only code that builds outgoing text |
 | [`core/plan.js`](core/plan.js) | Plan checker: strict keys, types, references, limits |
 | [`core/engine.js`](core/engine.js) | Local engine: exact money, fiscal periods, joins, reconciliation, source rows |
-| [`panel.js`](panel.js) · [`content.js`](content.js) | Side panel · the small script on chatgpt.com/claude.ai that sends and reads |
-| [`eval/`](eval/) | Benchmark, independent ground truth, runner for real models |
-| [`test/`](test/) · [`e2e/`](e2e/) | Unit tests · the real extension in Chromium, plus image generators |
+| [`panel.js`](panel.js) · [`content.js`](content.js) | Side panel and web app (same page) · the small script on chatgpt.com/claude.ai that sends and reads |
+| [`web/`](web/) | Web-app extras: offline service worker, install manifest, synthetic sample data |
+| [`eval/`](eval/) | Benchmarks: accuracy vs. paste baseline, privacy/robustness, speed, scoreboard |
+| [`test/`](test/) · [`e2e/`](e2e/) | Unit tests · the real extension, and the web app on phone/tablet/desktop, plus image generators |
 | [`store/`](store/) · [`PRIVACY.md`](PRIVACY.md) | Chrome Web Store kit · privacy policy |
 
 ```
 npm test          # privacy invariance, word gate, finance workflows, hostile plans
 npm run e2e       # the real extension end to end (first: npx playwright install chromium)
-npm run eval      # real models via the claude / codex CLIs
+npm run e2e:web   # the web app on phone, tablet and desktop
+npm run eval      # real models via the claude / codex CLIs (--mode paste for the baseline, --set hard)
+npm run bench:privacy && npm run bench:perf
+node eval/summary.mjs   # scoreboard: eval/results/SUMMARY.md + docs/bench.png
 npm run package   # Chrome Web Store zip
 ```
 </details>

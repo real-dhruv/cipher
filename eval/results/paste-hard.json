@@ -1,0 +1,608 @@
+[
+  {
+    "id": "C1",
+    "model": "claude-opus",
+    "q": "gross profit by product for \"Blue Lotus Ltd\" in FY25",
+    "ms": 7673,
+    "attempts": 1,
+    "promptChars": 14667,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C1",
+    "model": "gpt-5.6-sol",
+    "q": "gross profit by product for \"Blue Lotus Ltd\" in FY25",
+    "ms": 17573,
+    "attempts": 1,
+    "promptChars": 14667,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C2",
+    "model": "claude-opus",
+    "q": "top 2 customers by gross profit in FY24",
+    "ms": 43705,
+    "attempts": 1,
+    "promptChars": 14654,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C2",
+    "model": "gpt-5.6-sol",
+    "q": "top 2 customers by gross profit in FY24",
+    "ms": 60725,
+    "attempts": 1,
+    "promptChars": 14654,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C3",
+    "model": "claude-opus",
+    "q": "average monthly revenue for FY25",
+    "ms": 22862,
+    "attempts": 1,
+    "promptChars": 14647,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [178786.4225]",
+    "got": [
+      [
+        "fy25",
+        178628.23
+      ]
+    ]
+  },
+  {
+    "id": "C3",
+    "model": "gpt-5.6-sol",
+    "q": "average monthly revenue for FY25",
+    "ms": 83071,
+    "attempts": 1,
+    "promptChars": 14647,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C4",
+    "model": "claude-opus",
+    "q": "revenue by region and quarter for FY24",
+    "infraRetries": 1,
+    "ms": 6873,
+    "attempts": 1,
+    "promptChars": 14653,
+    "outcome": "fail",
+    "stage": "format",
+    "note": "no JSON rows in reply",
+    "reply": "\n<invoke name=\"Bash\">\n<parameter name=\"command\">mkdir -p /tmp/fyw && cat > /tmp/fyw/a.py <<'EOF'\nimport sys,csv,collections\nd=collections.defaultdict(float)\nfor r in csv.DictReader(open(sys.argv[1])):\n    y,m,_=map(int,r['Invoice Date'].split('-'))\n    fy=y+1 if m>=4 else y\n    if fy!=2024: continue\n    q=((m-4)%12)//3+1\n    d[(r['Zone'],q)]+=float(r['Net Sales'])\nfor k in sorted(d): print(k[0],k[1],round(d[k],2))\nEOF\necho ok</parameter>\n</invoke>\n*Tool result unavailable.*\n"
+  },
+  {
+    "id": "C4",
+    "model": "gpt-5.6-sol",
+    "q": "revenue by region and quarter for FY24",
+    "ms": 157268,
+    "attempts": 1,
+    "promptChars": 14653,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C5",
+    "model": "claude-opus",
+    "q": "products where cost is over 65 percent of revenue in FY25",
+    "ms": 56440,
+    "attempts": 1,
+    "promptChars": 14672,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C5",
+    "model": "gpt-5.6-sol",
+    "q": "products where cost is over 65 percent of revenue in FY25",
+    "ms": 100125,
+    "attempts": 1,
+    "promptChars": 14672,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C6",
+    "model": "claude-opus",
+    "q": "number of customers with revenue over 3 lakh in FY24",
+    "ms": 27793,
+    "attempts": 1,
+    "promptChars": 14667,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C6",
+    "model": "gpt-5.6-sol",
+    "q": "number of customers with revenue over 3 lakh in FY24",
+    "ms": 11561,
+    "attempts": 1,
+    "promptChars": 14667,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [4]",
+    "got": [
+      [
+        "number of customers",
+        8
+      ]
+    ]
+  },
+  {
+    "id": "C7",
+    "model": "claude-opus",
+    "q": "share of FY25 expense by department as a percent of total expense",
+    "infraRetries": 2,
+    "ms": 50611,
+    "attempts": 1,
+    "promptChars": 12069,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C7",
+    "model": "gpt-5.6-sol",
+    "q": "share of FY25 expense by department as a percent of total expense",
+    "ms": 60470,
+    "attempts": 1,
+    "promptChars": 12069,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C8",
+    "model": "claude-opus",
+    "q": "monthly expense for \"Software\" in FY25",
+    "ms": 7321,
+    "attempts": 1,
+    "promptChars": 12042,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 10 rows, got 12",
+    "got": [
+      [
+        "2024-04",
+        12643.28
+      ],
+      [
+        "2024-05",
+        43550.25
+      ],
+      [
+        "2024-06",
+        121362.36
+      ],
+      [
+        "2024-07",
+        97716.37
+      ],
+      [
+        "2024-08",
+        0
+      ],
+      [
+        "2024-09",
+        82625.69
+      ],
+      [
+        "2024-10",
+        126994.18
+      ],
+      [
+        "2024-11",
+        28452.02
+      ],
+      [
+        "2024-12",
+        122553.09
+      ],
+      [
+        "2025-01",
+        0
+      ],
+      [
+        "2025-02",
+        100838.96
+      ],
+      [
+        "2025-03",
+        524.44
+      ]
+    ]
+  },
+  {
+    "id": "C8",
+    "model": "gpt-5.6-sol",
+    "q": "monthly expense for \"Software\" in FY25",
+    "ms": 13851,
+    "attempts": 1,
+    "promptChars": 12042,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 10 rows, got 12",
+    "got": [
+      [
+        "april",
+        12643.28
+      ],
+      [
+        "may",
+        43550.25
+      ],
+      [
+        "june",
+        121362.36
+      ],
+      [
+        "july",
+        97716.37
+      ],
+      [
+        "august",
+        0
+      ],
+      [
+        "september",
+        82625.69
+      ],
+      [
+        "october",
+        126994.18
+      ],
+      [
+        "november",
+        28452.02
+      ],
+      [
+        "december",
+        122553.09
+      ],
+      [
+        "january",
+        0
+      ],
+      [
+        "february",
+        100838.96
+      ],
+      [
+        "march",
+        524.44
+      ]
+    ]
+  },
+  {
+    "id": "C9",
+    "model": "claude-opus",
+    "q": "remaining budget by category for FY25",
+    "ms": 29773,
+    "attempts": 1,
+    "promptChars": 12192,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"Travel\",-1140408.01]",
+    "got": [
+      [
+        "travel",
+        40000,
+        1280408.01,
+        -1240408.01
+      ],
+      [
+        "meals",
+        15000,
+        1335715.14,
+        -1320715.14
+      ],
+      [
+        "software",
+        90000,
+        737260.64,
+        -647260.64
+      ],
+      [
+        "rent",
+        300000,
+        1339514.81,
+        -1039514.81
+      ],
+      [
+        "utilities",
+        25000,
+        660863.68,
+        -635863.68
+      ],
+      [
+        "training",
+        10000,
+        0,
+        10000
+      ]
+    ]
+  },
+  {
+    "id": "C9",
+    "model": "gpt-5.6-sol",
+    "q": "remaining budget by category for FY25",
+    "ms": 63302,
+    "attempts": 1,
+    "promptChars": 12192,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "C10",
+    "model": "claude-opus",
+    "q": "total amount of matched bank transactions after we reconcile bank against ledger by amount with dates within 3 days",
+    "ms": 9833,
+    "attempts": 1,
+    "promptChars": 3473,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [223088.69]",
+    "got": [
+      [
+        "matched bank transactions",
+        224087.69
+      ]
+    ]
+  },
+  {
+    "id": "C10",
+    "model": "gpt-5.6-sol",
+    "q": "total amount of matched bank transactions after we reconcile bank against ledger by amount with dates within 3 days",
+    "ms": 20737,
+    "attempts": 1,
+    "promptChars": 3473,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [223088.69]",
+    "got": [
+      [
+        "total matched amount",
+        224087.69
+      ]
+    ]
+  },
+  {
+    "id": "C11",
+    "model": "claude-opus",
+    "q": "number of payments per supplier in Q4 of FY25",
+    "ms": 11888,
+    "attempts": 1,
+    "promptChars": 6045,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"Aarav Traders\",5]",
+    "got": [
+      [
+        "aarav traders",
+        4
+      ],
+      [
+        "blue lotus ltd",
+        5
+      ],
+      [
+        "crescent foods",
+        2
+      ],
+      [
+        "delta retail",
+        2
+      ],
+      [
+        "everest mart",
+        4
+      ],
+      [
+        "fern & co",
+        10
+      ],
+      [
+        "ganga distributors",
+        4
+      ],
+      [
+        "harbor supplies",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C11",
+    "model": "gpt-5.6-sol",
+    "q": "number of payments per supplier in Q4 of FY25",
+    "ms": 16332,
+    "attempts": 1,
+    "promptChars": 6045,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"Aarav Traders\",5]",
+    "got": [
+      [
+        "aarav traders",
+        4
+      ],
+      [
+        "blue lotus ltd",
+        5
+      ],
+      [
+        "crescent foods",
+        2
+      ],
+      [
+        "delta retail",
+        2
+      ],
+      [
+        "everest mart",
+        4
+      ],
+      [
+        "fern & co",
+        10
+      ],
+      [
+        "ganga distributors",
+        4
+      ],
+      [
+        "harbor supplies",
+        1
+      ]
+    ]
+  },
+  {
+    "id": "C12",
+    "model": "claude-opus",
+    "q": "average payment amount by supplier for FY25",
+    "infraRetries": 2,
+    "ms": 30505,
+    "attempts": 1,
+    "promptChars": 6043,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"Blue Lotus Ltd\",9862.62705882353]",
+    "got": [
+      [
+        "aarav traders",
+        9156.79
+      ],
+      [
+        "blue lotus ltd",
+        9620.36
+      ],
+      [
+        "crescent foods",
+        13069.98
+      ],
+      [
+        "delta retail",
+        7522.26
+      ],
+      [
+        "everest mart",
+        11570.24
+      ],
+      [
+        "fern & co",
+        10129.08
+      ],
+      [
+        "ganga distributors",
+        11668.03
+      ],
+      [
+        "harbor supplies",
+        11163.96
+      ]
+    ]
+  },
+  {
+    "id": "C12",
+    "model": "gpt-5.6-sol",
+    "q": "average payment amount by supplier for FY25",
+    "ms": 65297,
+    "attempts": 1,
+    "promptChars": 6043,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "L1",
+    "model": "claude-opus",
+    "q": "revenue by region for FY25",
+    "infraRetries": 3,
+    "ms": 300016,
+    "attempts": 1,
+    "promptChars": 177276,
+    "outcome": "fail",
+    "stage": "infra",
+    "note": "empty reply (exit null)"
+  },
+  {
+    "id": "L1",
+    "model": "gpt-5.6-sol",
+    "q": "revenue by region for FY25",
+    "infraRetries": 3,
+    "ms": 300018,
+    "attempts": 1,
+    "promptChars": 177276,
+    "outcome": "fail",
+    "stage": "infra",
+    "note": "empty reply (exit null)"
+  },
+  {
+    "id": "L2",
+    "model": "claude-opus",
+    "q": "top 5 customers by gross profit in FY25",
+    "infraRetries": 2,
+    "ms": 236517,
+    "attempts": 1,
+    "promptChars": 177289,
+    "outcome": "fail",
+    "stage": "format",
+    "note": "no JSON rows in reply",
+    "reply": "I couldn't compute this reliably, so I'm not giving you a JSON answer that might be wrong.\n\nThe data was only in your message, not in a file, so I had to retype the FY25 rows into a file by hand before running any numbers. That copy had problems: some rows were duplicated, some were probably missed, and I padded some lines with made-up zero values. A tool check stopped the command before anything ran, so no totals were calculated from it. Any top-5 ranking built on that copy would not be trustwo"
+  },
+  {
+    "id": "L2",
+    "model": "gpt-5.6-sol",
+    "q": "top 5 customers by gross profit in FY25",
+    "infraRetries": 3,
+    "ms": 300022,
+    "attempts": 1,
+    "promptChars": 177289,
+    "outcome": "fail",
+    "stage": "infra",
+    "note": "empty reply (exit null)"
+  },
+  {
+    "id": "L3",
+    "model": "claude-opus",
+    "q": "gross margin percent by product for FY25",
+    "infraRetries": 2,
+    "ms": 2052,
+    "attempts": 1,
+    "promptChars": 177290,
+    "outcome": "fail",
+    "stage": "format",
+    "note": "no JSON rows in reply",
+    "reply": "Claude Code can't use your Claude subscription, usually because a payment is past due · Pay or renew at https://claude.ai/settings/billing (if you just paid, try again shortly), or use an Anthropic API key instead\n"
+  },
+  {
+    "id": "L3",
+    "model": "gpt-5.6-sol",
+    "q": "gross margin percent by product for FY25",
+    "infraRetries": 3,
+    "ms": 300035,
+    "attempts": 1,
+    "promptChars": 177290,
+    "outcome": "fail",
+    "stage": "infra",
+    "note": "empty reply (exit null)"
+  }
+]
