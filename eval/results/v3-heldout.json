@@ -1,0 +1,1301 @@
+[
+  {
+    "id": "H1",
+    "model": "claude-opus",
+    "q": "which region had the highest gross profit in FY24",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 6353,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "fy",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY24"
+          }
+        ]
+      },
+      {
+        "id": "tot",
+        "op": "group",
+        "in": "fy",
+        "by": [
+          "region"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "total_revenue"
+          },
+          {
+            "fn": "sum",
+            "field": "cost",
+            "as": "total_cost"
+          }
+        ]
+      },
+      {
+        "id": "gp",
+        "op": "derive",
+        "in": "tot",
+        "as": "gross_profit",
+        "fn": "sub",
+        "left": "total_revenue",
+        "right": "total_cost"
+      },
+      {
+        "id": "srt",
+        "op": "sort",
+        "in": "gp",
+        "by": "gross_profit",
+        "desc": true
+      },
+      {
+        "id": "top",
+        "op": "limit",
+        "in": "srt",
+        "n": 1
+      },
+      {
+        "id": "out",
+        "op": "select",
+        "in": "top",
+        "fields": [
+          "region",
+          "gross_profit",
+          "total_revenue",
+          "total_cost"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H1",
+    "model": "gpt-5.6-sol",
+    "q": "which region had the highest gross profit in FY24",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 10287,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "fy24",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY24"
+          }
+        ]
+      },
+      {
+        "id": "region_totals",
+        "op": "group",
+        "in": "fy24",
+        "by": [
+          "region"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "total_revenue"
+          },
+          {
+            "fn": "sum",
+            "field": "cost",
+            "as": "total_cost"
+          }
+        ]
+      },
+      {
+        "id": "profits",
+        "op": "derive",
+        "in": "region_totals",
+        "as": "gross_profit",
+        "fn": "sub",
+        "left": "total_revenue",
+        "right": "total_cost"
+      },
+      {
+        "id": "ranked",
+        "op": "sort",
+        "in": "profits",
+        "by": "gross_profit",
+        "desc": true
+      },
+      {
+        "id": "highest",
+        "op": "limit",
+        "in": "ranked",
+        "n": 1
+      },
+      {
+        "id": "out",
+        "op": "select",
+        "in": "highest",
+        "fields": [
+          "region",
+          "gross_profit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H2",
+    "model": "claude-opus",
+    "q": "average cost per unit by product for FY25",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 5186,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "fy",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "tot",
+        "op": "group",
+        "in": "fy",
+        "by": [
+          "product"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "cost",
+            "as": "total_cost"
+          },
+          {
+            "fn": "sum",
+            "field": "quantity",
+            "as": "total_units"
+          }
+        ]
+      },
+      {
+        "id": "avg",
+        "op": "derive",
+        "in": "tot",
+        "as": "avg_cost_per_unit",
+        "fn": "div",
+        "left": "total_cost",
+        "right": "total_units"
+      },
+      {
+        "id": "out",
+        "op": "select",
+        "in": "avg",
+        "fields": [
+          "product",
+          "avg_cost_per_unit",
+          "total_cost",
+          "total_units"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H2",
+    "model": "gpt-5.6-sol",
+    "q": "average cost per unit by product for FY25",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 12023,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "fy25",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "totals",
+        "op": "group",
+        "in": "fy25",
+        "by": [
+          "product"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "cost",
+            "as": "total_cost"
+          },
+          {
+            "fn": "sum",
+            "field": "quantity",
+            "as": "total_units"
+          }
+        ]
+      },
+      {
+        "id": "avg_unit_cost",
+        "op": "derive",
+        "in": "totals",
+        "as": "average_cost_per_unit",
+        "fn": "div",
+        "left": "total_cost",
+        "right": "total_units"
+      },
+      {
+        "id": "out",
+        "op": "select",
+        "in": "avg_unit_cost",
+        "fields": [
+          "product",
+          "average_cost_per_unit"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H3",
+    "model": "claude-opus",
+    "q": "share of FY25 revenue by region as a percent of total revenue",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 10224,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "fy",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "lab",
+        "op": "period",
+        "in": "fy",
+        "field": "date",
+        "unit": "fy",
+        "as": "fy_label"
+      },
+      {
+        "id": "byreg",
+        "op": "group",
+        "in": "lab",
+        "by": [
+          "fy_label",
+          "region"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "region_revenue"
+          }
+        ]
+      },
+      {
+        "id": "tot",
+        "op": "group",
+        "in": "lab",
+        "by": [
+          "fy_label"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "total_revenue"
+          }
+        ]
+      },
+      {
+        "id": "j",
+        "op": "join",
+        "left": "byreg",
+        "right": "tot",
+        "on": [
+          {
+            "left": "fy_label",
+            "right": "fy_label"
+          }
+        ],
+        "how": "inner"
+      },
+      {
+        "id": "share",
+        "op": "derive",
+        "in": "j",
+        "as": "revenue_share_pct",
+        "fn": "pct",
+        "left": "region_revenue",
+        "right": "total_revenue"
+      },
+      {
+        "id": "srt",
+        "op": "sort",
+        "in": "share",
+        "by": "revenue_share_pct",
+        "desc": true
+      },
+      {
+        "id": "out",
+        "op": "select",
+        "in": "srt",
+        "fields": [
+          "region",
+          "region_revenue",
+          "total_revenue",
+          "revenue_share_pct"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H3",
+    "model": "gpt-5.6-sol",
+    "q": "share of FY25 revenue by region as a percent of total revenue",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 2,
+    "ms": 27169,
+    "note": "",
+    "firstError": "step 4 on: expected 1-3 items",
+    "plan": [
+      {
+        "id": "fy25",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "labeled",
+        "op": "period",
+        "in": "fy25",
+        "field": "date",
+        "unit": "fy",
+        "as": "fiscal_year"
+      },
+      {
+        "id": "regional",
+        "op": "group",
+        "in": "labeled",
+        "by": [
+          "fiscal_year",
+          "region"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "region_revenue"
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "op": "group",
+        "in": "labeled",
+        "by": [
+          "fiscal_year"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "total_revenue"
+          }
+        ]
+      },
+      {
+        "id": "combined",
+        "op": "join",
+        "left": "regional",
+        "right": "total",
+        "on": [
+          {
+            "left": "fiscal_year",
+            "right": "fiscal_year"
+          }
+        ],
+        "how": "inner"
+      },
+      {
+        "id": "shares",
+        "op": "derive",
+        "in": "combined",
+        "as": "revenue_share_pct",
+        "fn": "pct",
+        "left": "region_revenue",
+        "right": "total_revenue"
+      },
+      {
+        "id": "out",
+        "op": "select",
+        "in": "shares",
+        "fields": [
+          "region",
+          "region_revenue",
+          "revenue_share_pct"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H4",
+    "model": "claude-opus",
+    "q": "number of expense entries per month in FY25",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 4321,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "fy",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "per",
+        "op": "period",
+        "in": "fy",
+        "field": "date",
+        "unit": "month",
+        "as": "month"
+      },
+      {
+        "id": "cnt",
+        "op": "group",
+        "in": "per",
+        "by": [
+          "month"
+        ],
+        "aggs": [
+          {
+            "fn": "count",
+            "as": "entries"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "op": "sort",
+        "in": "cnt",
+        "by": "month",
+        "desc": false
+      }
+    ]
+  },
+  {
+    "id": "H4",
+    "model": "gpt-5.6-sol",
+    "q": "number of expense entries per month in FY25",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 10000,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "fy25",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "month",
+        "op": "period",
+        "in": "fy25",
+        "field": "date",
+        "unit": "month",
+        "as": "month"
+      },
+      {
+        "id": "monthly_count",
+        "op": "group",
+        "in": "month",
+        "by": [
+          "month"
+        ],
+        "aggs": [
+          {
+            "fn": "count",
+            "as": "expense_entries"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "op": "sort",
+        "in": "monthly_count",
+        "by": "month",
+        "desc": false
+      }
+    ]
+  },
+  {
+    "id": "H5",
+    "model": "claude-opus",
+    "q": "total expense for \"Finance\" department in FY25",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 4833,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "dept",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "department",
+            "cmp": "eq",
+            "value": "{T1}"
+          },
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "tot",
+        "op": "group",
+        "in": "dept",
+        "by": [],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "amount",
+            "as": "total_expense"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H5",
+    "model": "gpt-5.6-sol",
+    "q": "total expense for \"Finance\" department in FY25",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 9614,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "dept_fy25",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "department",
+            "cmp": "eq",
+            "value": "{T1}"
+          },
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "total",
+        "op": "group",
+        "in": "dept_fy25",
+        "by": [],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "amount",
+            "as": "total_expense"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H6",
+    "model": "claude-opus",
+    "q": "ledger entries with no match in the bank statement after we reconcile by amount with dates within 3 days",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 7233,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "rec",
+        "op": "match",
+        "left": "t2",
+        "right": "t1",
+        "on": [
+          {
+            "left": "amount",
+            "right": "amount"
+          },
+          {
+            "left": "date",
+            "right": "date",
+            "tol": "{N1}"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "op": "filter",
+        "in": "rec",
+        "where": [
+          {
+            "field": "match_status",
+            "cmp": "eq",
+            "value": "unmatched"
+          },
+          {
+            "field": "side",
+            "cmp": "eq",
+            "value": "left"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H6",
+    "model": "gpt-5.6-sol",
+    "q": "ledger entries with no match in the bank statement after we reconcile by amount with dates within 3 days",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 11958,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "reconciled",
+        "op": "match",
+        "left": "t2",
+        "right": "t1",
+        "on": [
+          {
+            "left": "amount",
+            "right": "amount"
+          },
+          {
+            "left": "date",
+            "right": "date",
+            "tol": "{N1}"
+          }
+        ]
+      },
+      {
+        "id": "ledger_unmatched",
+        "op": "filter",
+        "in": "reconciled",
+        "where": [
+          {
+            "field": "match_status",
+            "cmp": "eq",
+            "value": "unmatched"
+          },
+          {
+            "field": "side",
+            "cmp": "eq",
+            "value": "left"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "op": "select",
+        "in": "ledger_unmatched",
+        "fields": [
+          "amount",
+          "date",
+          "reference"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H7",
+    "model": "claude-opus",
+    "q": "how many bank rows matched after we reconcile bank against ledger by amount with dates within 3 days",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 5011,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "m",
+        "op": "match",
+        "left": "t1",
+        "right": "t2",
+        "on": [
+          {
+            "left": "amount",
+            "right": "amount"
+          },
+          {
+            "left": "date",
+            "right": "date",
+            "tol": "{N1}"
+          }
+        ]
+      },
+      {
+        "id": "bank_matched",
+        "op": "filter",
+        "in": "m",
+        "where": [
+          {
+            "field": "side",
+            "cmp": "eq",
+            "value": "left"
+          },
+          {
+            "field": "match_status",
+            "cmp": "eq",
+            "value": "matched"
+          }
+        ]
+      },
+      {
+        "id": "cnt",
+        "op": "group",
+        "in": "bank_matched",
+        "by": [],
+        "aggs": [
+          {
+            "fn": "count",
+            "as": "matched_bank_rows"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H7",
+    "model": "gpt-5.6-sol",
+    "q": "how many bank rows matched after we reconcile bank against ledger by amount with dates within 3 days",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 11531,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "reconciled",
+        "op": "match",
+        "left": "t1",
+        "right": "t2",
+        "on": [
+          {
+            "left": "amount",
+            "right": "amount"
+          },
+          {
+            "left": "date",
+            "right": "date",
+            "tol": "{N1}"
+          }
+        ]
+      },
+      {
+        "id": "matched_bank",
+        "op": "filter",
+        "in": "reconciled",
+        "where": [
+          {
+            "field": "side",
+            "cmp": "eq",
+            "value": "left"
+          },
+          {
+            "field": "match_status",
+            "cmp": "eq",
+            "value": "matched"
+          }
+        ]
+      },
+      {
+        "id": "matched_count",
+        "op": "group",
+        "in": "matched_bank",
+        "by": [],
+        "aggs": [
+          {
+            "fn": "count",
+            "as": "matched_bank_rows"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H8",
+    "model": "claude-opus",
+    "q": "suppliers with more than 17 payments",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 4413,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "cnt",
+        "op": "group",
+        "in": "t1",
+        "by": [
+          "supplier"
+        ],
+        "aggs": [
+          {
+            "fn": "count",
+            "as": "payments"
+          }
+        ]
+      },
+      {
+        "id": "many",
+        "op": "filter",
+        "in": "cnt",
+        "where": [
+          {
+            "field": "payments",
+            "cmp": "gt",
+            "value": "{N1}"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "op": "sort",
+        "in": "many",
+        "by": "payments",
+        "desc": true
+      }
+    ]
+  },
+  {
+    "id": "H8",
+    "model": "gpt-5.6-sol",
+    "q": "suppliers with more than 17 payments",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 9307,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "supplier_payments",
+        "op": "group",
+        "in": "t1",
+        "by": [
+          "supplier"
+        ],
+        "aggs": [
+          {
+            "fn": "count",
+            "as": "payment_count"
+          }
+        ]
+      },
+      {
+        "id": "over_threshold",
+        "op": "filter",
+        "in": "supplier_payments",
+        "where": [
+          {
+            "field": "payment_count",
+            "cmp": "gt",
+            "value": "{N1}"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H9",
+    "model": "claude-opus",
+    "q": "largest payment per supplier",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 4442,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "mx",
+        "op": "group",
+        "in": "t1",
+        "by": [
+          "supplier"
+        ],
+        "aggs": [
+          {
+            "fn": "max",
+            "field": "amount",
+            "as": "largest_payment"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "op": "sort",
+        "in": "mx",
+        "by": "largest_payment",
+        "desc": true
+      }
+    ]
+  },
+  {
+    "id": "H9",
+    "model": "gpt-5.6-sol",
+    "q": "largest payment per supplier",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 10155,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "largest",
+        "op": "group",
+        "in": "t1",
+        "by": [
+          "supplier"
+        ],
+        "aggs": [
+          {
+            "fn": "max",
+            "field": "amount",
+            "as": "largest_payment"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "op": "sort",
+        "in": "largest",
+        "by": "largest_payment",
+        "desc": true
+      }
+    ]
+  },
+  {
+    "id": "H10",
+    "model": "claude-opus",
+    "q": "products with revenue growth above 10 percent from FY24 to FY25",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 7648,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "f24",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY24"
+          }
+        ]
+      },
+      {
+        "id": "g24",
+        "op": "group",
+        "in": "f24",
+        "by": [
+          "product"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "rev_fy24"
+          }
+        ]
+      },
+      {
+        "id": "f25",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "g25",
+        "op": "group",
+        "in": "f25",
+        "by": [
+          "product"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "rev_fy25"
+          }
+        ]
+      },
+      {
+        "id": "j",
+        "op": "join",
+        "left": "g24",
+        "right": "g25",
+        "on": [
+          {
+            "left": "product",
+            "right": "product"
+          }
+        ],
+        "how": "inner"
+      },
+      {
+        "id": "chg",
+        "op": "derive",
+        "in": "j",
+        "as": "rev_change",
+        "fn": "sub",
+        "left": "rev_fy25",
+        "right": "rev_fy24"
+      },
+      {
+        "id": "gr",
+        "op": "derive",
+        "in": "chg",
+        "as": "growth_pct",
+        "fn": "pct",
+        "left": "rev_change",
+        "right": "rev_fy24"
+      },
+      {
+        "id": "hi",
+        "op": "filter",
+        "in": "gr",
+        "where": [
+          {
+            "field": "growth_pct",
+            "cmp": "gt",
+            "value": "{N1}"
+          }
+        ]
+      },
+      {
+        "id": "srt",
+        "op": "sort",
+        "in": "hi",
+        "by": "growth_pct",
+        "desc": true
+      },
+      {
+        "id": "out",
+        "op": "select",
+        "in": "srt",
+        "fields": [
+          "product",
+          "rev_fy24",
+          "rev_fy25",
+          "rev_change",
+          "growth_pct"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "H10",
+    "model": "gpt-5.6-sol",
+    "q": "products with revenue growth above 10 percent from FY24 to FY25",
+    "outcome": "pass",
+    "stage": "ok",
+    "attempts": 1,
+    "ms": 14853,
+    "note": "",
+    "firstError": null,
+    "plan": [
+      {
+        "id": "fy24",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY24"
+          }
+        ]
+      },
+      {
+        "id": "rev24",
+        "op": "group",
+        "in": "fy24",
+        "by": [
+          "product"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "revenue_fy24"
+          }
+        ]
+      },
+      {
+        "id": "fy25",
+        "op": "filter",
+        "in": "t1",
+        "where": [
+          {
+            "field": "date",
+            "cmp": "fy",
+            "value": "FY25"
+          }
+        ]
+      },
+      {
+        "id": "rev25",
+        "op": "group",
+        "in": "fy25",
+        "by": [
+          "product"
+        ],
+        "aggs": [
+          {
+            "fn": "sum",
+            "field": "revenue",
+            "as": "revenue_fy25"
+          }
+        ]
+      },
+      {
+        "id": "both",
+        "op": "join",
+        "left": "rev24",
+        "right": "rev25",
+        "on": [
+          {
+            "left": "product",
+            "right": "product"
+          }
+        ],
+        "how": "inner"
+      },
+      {
+        "id": "increase",
+        "op": "derive",
+        "in": "both",
+        "as": "revenue_increase",
+        "fn": "sub",
+        "left": "revenue_fy25",
+        "right": "revenue_fy24"
+      },
+      {
+        "id": "growth",
+        "op": "derive",
+        "in": "increase",
+        "as": "growth_pct",
+        "fn": "pct",
+        "left": "revenue_increase",
+        "right": "revenue_fy24"
+      },
+      {
+        "id": "above",
+        "op": "filter",
+        "in": "growth",
+        "where": [
+          {
+            "field": "growth_pct",
+            "cmp": "gt",
+            "value": "{N1}"
+          }
+        ]
+      },
+      {
+        "id": "out",
+        "op": "sort",
+        "in": "above",
+        "by": "growth_pct",
+        "desc": true
+      }
+    ]
+  }
+]

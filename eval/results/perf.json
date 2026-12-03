@@ -1,0 +1,26 @@
+{
+  "cpu": "Apple M5",
+  "node": "v22.23.3",
+  "rows": [
+    [
+      "10,000 rows: load + margin by region×product",
+      26.407875000000004,
+      7.995874999999998
+    ],
+    [
+      "100,000 rows: load + margin by region×product",
+      227.18404199999998,
+      45.37299999999999
+    ],
+    [
+      "500,000 rows: load + margin by region×product",
+      921.2951250000001,
+      197.75304199999982
+    ],
+    [
+      "Reconcile 10,000 bank × 10,000 ledger rows (±3 days)",
+      17.28295899999989,
+      29.99808299999995
+    ]
+  ]
+}

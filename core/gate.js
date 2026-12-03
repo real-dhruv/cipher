@@ -21,7 +21,7 @@ const WORDS = new Set(`
 a an the of for by in on per and or with without to from between than is are was were be
 each all every which what who show me my our us give get list find tell compute calculate
 top bottom greater less more fewer over under above below at least most only not no where when
-how much many total totals subtotal grand sum count number average mean min minimum max maximum
+how much many total totals subtotal grand sum count number average mean min minimum max maximum remaining
 highest lowest largest smallest biggest best worst first last second next previous prior
 margin margins gross net profit profitability loss losses income sales spend spending spent
 variance variances growth ratio percent percentage share contribution change changes increase

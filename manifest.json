@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cipher: private spreadsheet analysis with AI",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Ask ChatGPT or Claude about your spreadsheets. The file never leaves your computer: the AI only plans, Cipher computes locally.",
   "minimum_chrome_version": "116",
   "permissions": [

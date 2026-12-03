@@ -1,0 +1,314 @@
+[
+  {
+    "id": "H1",
+    "model": "claude-opus",
+    "q": "which region had the highest gross profit in FY24",
+    "ms": 35601,
+    "attempts": 1,
+    "promptChars": 14664,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H1",
+    "model": "gpt-5.6-sol",
+    "q": "which region had the highest gross profit in FY24",
+    "ms": 83765,
+    "attempts": 1,
+    "promptChars": 14664,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"North\",232714.21]",
+    "got": [
+      [
+        "north",
+        226398.3
+      ]
+    ]
+  },
+  {
+    "id": "H2",
+    "model": "claude-opus",
+    "q": "average cost per unit by product for FY25",
+    "infraRetries": 1,
+    "ms": 33243,
+    "attempts": 1,
+    "promptChars": 14656,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H2",
+    "model": "gpt-5.6-sol",
+    "q": "average cost per unit by product for FY25",
+    "ms": 113920,
+    "attempts": 1,
+    "promptChars": 14656,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H3",
+    "model": "claude-opus",
+    "q": "share of FY25 revenue by region as a percent of total revenue",
+    "infraRetries": 1,
+    "ms": 43024,
+    "attempts": 1,
+    "promptChars": 14676,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"North\",20.180230688379037]",
+    "got": [
+      [
+        "south",
+        725588.27,
+        33.85
+      ],
+      [
+        "east",
+        533090.56,
+        24.87
+      ],
+      [
+        "west",
+        453804.09,
+        21.17
+      ],
+      [
+        "north",
+        431055.84,
+        20.11
+      ]
+    ]
+  },
+  {
+    "id": "H3",
+    "model": "gpt-5.6-sol",
+    "q": "share of FY25 revenue by region as a percent of total revenue",
+    "ms": 116905,
+    "attempts": 1,
+    "promptChars": 14676,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"North\",20.180230688379037]",
+    "got": [
+      [
+        "north",
+        20.26
+      ],
+      [
+        "east",
+        24.57
+      ],
+      [
+        "west",
+        21.23
+      ],
+      [
+        "south",
+        33.95
+      ]
+    ]
+  },
+  {
+    "id": "H4",
+    "model": "claude-opus",
+    "q": "number of expense entries per month in FY25",
+    "ms": 15995,
+    "attempts": 1,
+    "promptChars": 12047,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H4",
+    "model": "gpt-5.6-sol",
+    "q": "number of expense entries per month in FY25",
+    "ms": 39138,
+    "attempts": 1,
+    "promptChars": 12047,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H5",
+    "model": "claude-opus",
+    "q": "total expense for \"Finance\" department in FY25",
+    "ms": 10889,
+    "attempts": 1,
+    "promptChars": 12050,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H5",
+    "model": "gpt-5.6-sol",
+    "q": "total expense for \"Finance\" department in FY25",
+    "ms": 38700,
+    "attempts": 1,
+    "promptChars": 12050,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [2264912.92]",
+    "got": [
+      [
+        "finance",
+        2209113.98
+      ]
+    ]
+  },
+  {
+    "id": "H6",
+    "model": "claude-opus",
+    "q": "ledger entries with no match in the bank statement after we reconcile by amount with dates within 3 days",
+    "ms": 5658,
+    "attempts": 1,
+    "promptChars": 3462,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H6",
+    "model": "gpt-5.6-sol",
+    "q": "ledger entries with no match in the bank statement after we reconcile by amount with dates within 3 days",
+    "ms": 14732,
+    "attempts": 1,
+    "promptChars": 3462,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H7",
+    "model": "claude-opus",
+    "q": "how many bank rows matched after we reconcile bank against ledger by amount with dates within 3 days",
+    "ms": 6299,
+    "attempts": 1,
+    "promptChars": 3458,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [45]",
+    "got": [
+      [
+        46
+      ]
+    ]
+  },
+  {
+    "id": "H7",
+    "model": "gpt-5.6-sol",
+    "q": "how many bank rows matched after we reconcile bank against ledger by amount with dates within 3 days",
+    "ms": 11554,
+    "attempts": 1,
+    "promptChars": 3458,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [45]",
+    "got": [
+      [
+        "matched bank rows",
+        46
+      ]
+    ]
+  },
+  {
+    "id": "H8",
+    "model": "claude-opus",
+    "q": "suppliers with more than 17 payments",
+    "ms": 10931,
+    "attempts": 1,
+    "promptChars": 6036,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"Fern & Co\",28]",
+    "got": [
+      [
+        "fern & co",
+        25
+      ]
+    ]
+  },
+  {
+    "id": "H8",
+    "model": "gpt-5.6-sol",
+    "q": "suppliers with more than 17 payments",
+    "ms": 25181,
+    "attempts": 1,
+    "promptChars": 6036,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H9",
+    "model": "claude-opus",
+    "q": "largest payment per supplier",
+    "ms": 10271,
+    "attempts": 1,
+    "promptChars": 6028,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H9",
+    "model": "gpt-5.6-sol",
+    "q": "largest payment per supplier",
+    "ms": 13070,
+    "attempts": 1,
+    "promptChars": 6028,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H10",
+    "model": "claude-opus",
+    "q": "products with revenue growth above 10 percent from FY24 to FY25",
+    "infraRetries": 1,
+    "ms": 98917,
+    "attempts": 1,
+    "promptChars": 14678,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "H10",
+    "model": "gpt-5.6-sol",
+    "q": "products with revenue growth above 10 percent from FY24 to FY25",
+    "ms": 110263,
+    "attempts": 1,
+    "promptChars": 14678,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 2 rows, got 3",
+    "got": [
+      [
+        "doohickey",
+        298409.51,
+        365091.7,
+        22.35
+      ],
+      [
+        "gadget",
+        351506.95,
+        598927.94,
+        70.39
+      ],
+      [
+        "widget",
+        259516.14,
+        318516.05,
+        22.73
+      ]
+    ]
+  }
+]

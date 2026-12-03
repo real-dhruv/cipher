@@ -2,7 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'; connect-src 'none'; img-src 'self' data: blob:; frame-src 'none'; form-action 'none'; base-uri 'none'">
+  <meta name="theme-color" content="#15803d">
+  <meta name="description" content="Ask ChatGPT or Claude about your spreadsheets. The file never leaves your device.">
   <title>Cipher</title>
   <link rel="stylesheet" href="panel.css">
   <script type="module" src="panel.js"></script>
@@ -10,7 +13,7 @@
 <body>
   <header>
     <h1><img src="icons/icon32.png" alt="" width="20" height="20"> Cipher</h1>
-    <label class="switch"><span id="onLabel">Off</span><input type="checkbox" id="on" role="switch"></label>
+    <label class="switch ext-only"><span id="onLabel">Off</span><input type="checkbox" id="on" role="switch"></label>
   </header>
   <p id="state" class="hint"></p>
 
@@ -20,6 +23,7 @@
     <label class="btn secondary" id="addWrap">Add Excel or CSV
       <input type="file" id="file" accept=".xlsx,.xls,.csv" hidden>
     </label>
+    <button id="sample" class="secondary web-only">Try sample data</button>
   </section>
 
   <section>
@@ -30,14 +34,16 @@
       <summary>Exactly what will be sent to the AI</summary>
       <pre id="outbound"></pre>
     </details>
-    <button id="ask">Ask AI</button>
+    <button id="ask" class="ext-only">Ask AI</button>
     <span id="status" class="hint"></span>
     <details id="manual">
       <summary>Do it by hand</summary>
       <p class="hint">Copy the prompt into the chat yourself, then paste the AI's reply here.</p>
       <button id="copy" class="secondary">Copy prompt</button>
+      <span class="web-only open-ai"><a href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a> <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude ↗</a></span>
       <textarea id="replyBox" rows="4" placeholder="Paste the AI's reply here"></textarea>
       <button id="runReply" class="secondary">Run this reply</button>
+      <button id="canned" class="secondary web-only" hidden>No AI handy? Use a pre-written reply</button>
     </details>
   </section>
 

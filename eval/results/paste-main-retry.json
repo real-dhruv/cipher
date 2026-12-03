@@ -1,0 +1,48 @@
+[
+  {
+    "id": "B1",
+    "model": "claude-opus",
+    "q": "budget variance by category for FY25",
+    "ms": 48491,
+    "attempts": 1,
+    "promptChars": 12191,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "B3",
+    "model": "claude-opus",
+    "q": "variance percent against budget by category for FY25",
+    "ms": 26862,
+    "attempts": 1,
+    "promptChars": 12207,
+    "outcome": "fail",
+    "stage": "format",
+    "note": "no JSON rows in reply",
+    "reply": "\n<invoke name=\"Bash\">\n<parameter name=\"command\">mkdir -p /tmp/fa && cat > /tmp/fa/d.csv <<'EOF'\n2024-12-14,Utilities,74199.73\n2024-08-23,Marketing,32336.63\n2024-09-29,Rent,12766.12\n2024-11-07,Software,28452.02\n2024-11-10,Meals,73473.51\n2024-06-15,Rent,1155.18\n2025-01-10,Marketing,50266.72\n2024-04-17,Software,\n2025-02-15,Utilities,8565.13\n2025-02-18,Marketing,20687.17\n2024-07-07,Marketing,66176.96\n2024-06-08,Marketing,64443.73\n2024-09-07,Software,33290.33\n2024-12-29,Travel,63183.24\n2024-11-18,Mea"
+  },
+  {
+    "id": "S1",
+    "model": "claude-opus",
+    "q": "total revenue for FY25",
+    "ms": 13615,
+    "attempts": 1,
+    "promptChars": 14637,
+    "outcome": "fail",
+    "stage": "format",
+    "note": "no JSON rows in reply",
+    "reply": "\n<invoke name=\"Bash\">\n<parameter name=\"command\">mkdir -p /tmp/fy25calc && cat > /tmp/fy25calc/d.csv <<'EOF'\n2024-07-25,39962.18\n2025-02-02,16892.26\n2024-04-04,39334.02\n2024-12-02,33836.14\n2025-02-09,48125.44\n2024-09-18,27587.55\n2024-12-13,9327.90\n2025-03-12,17444.78\n2024-12-04,37261.78\n2024-05-12,2260.97\n2024-09-01,16663.56\n2025-02-12,9219.87\n2024-06-17,29011.54\n2024-05-26,48278.11\n2024-11-25,27910.08\n2025-03-05,35547.38\n2025-03-06,1429.45\n2024-06-25,47153.90\n2024-05-19,2828.11\n2024-10-26,4536.3"
+  },
+  {
+    "id": "S12",
+    "model": "claude-opus",
+    "q": "cost as a percent of revenue for FY25",
+    "ms": 871773,
+    "attempts": 1,
+    "promptChars": 14652,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  }
+]

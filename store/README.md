@@ -7,7 +7,7 @@ Everything the Chrome Web Store dashboard asks for, ready to paste. Build the up
 
 1. Register as a Chrome Web Store developer with your Google account (one-time registration fee, US$5 at the
    time of writing; check the dashboard for the current amount).
-2. In the dashboard: **New item** → upload `dist/cipher-0.2.1.zip`.
+2. In the dashboard: **New item** → upload `dist/cipher-0.3.0.zip`.
 
 Tip: publish as **Unlisted** first (installable by link, not searchable). It lets you share Cipher in your
 portfolio while you watch how the sites and reviewers respond, then switch to **Public**.

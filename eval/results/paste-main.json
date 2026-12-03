@@ -1,0 +1,991 @@
+[
+  {
+    "id": "B1",
+    "model": "claude-opus",
+    "q": "budget variance by category for FY25",
+    "infraRetries": 3,
+    "ms": 300017,
+    "attempts": 1,
+    "promptChars": 12191,
+    "outcome": "fail",
+    "stage": "infra",
+    "note": "empty reply (exit null)"
+  },
+  {
+    "id": "B1",
+    "model": "gpt-5.6-sol",
+    "q": "budget variance by category for FY25",
+    "ms": 57028,
+    "attempts": 1,
+    "promptChars": 12191,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "B2",
+    "model": "claude-opus",
+    "q": "categories over budget in FY25",
+    "infraRetries": 2,
+    "ms": 67463,
+    "attempts": 1,
+    "promptChars": 12185,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "B2",
+    "model": "gpt-5.6-sol",
+    "q": "categories over budget in FY25",
+    "ms": 71602,
+    "attempts": 1,
+    "promptChars": 12185,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "B3",
+    "model": "claude-opus",
+    "q": "variance percent against budget by category for FY25",
+    "infraRetries": 3,
+    "ms": 300015,
+    "attempts": 1,
+    "promptChars": 12207,
+    "outcome": "fail",
+    "stage": "infra",
+    "note": "empty reply (exit null)"
+  },
+  {
+    "id": "B3",
+    "model": "gpt-5.6-sol",
+    "q": "variance percent against budget by category for FY25",
+    "ms": 71742,
+    "attempts": 1,
+    "promptChars": 12207,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "D1",
+    "model": "claude-opus",
+    "q": "duplicate payments by invoice and amount",
+    "ms": 5374,
+    "attempts": 1,
+    "promptChars": 6040,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 10 rows, got 5",
+    "got": [
+      [
+        "bill-7003",
+        "fern & co",
+        1203.88,
+        2
+      ],
+      [
+        "bill-7017",
+        "ganga distributors",
+        3670.73,
+        2
+      ],
+      [
+        "bill-7042",
+        "everest mart",
+        9319.24,
+        2
+      ],
+      [
+        "bill-7077",
+        "blue lotus ltd",
+        2736.13,
+        2
+      ],
+      [
+        "bill-7101",
+        "aarav traders",
+        17522.62,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "D1",
+    "model": "gpt-5.6-sol",
+    "q": "duplicate payments by invoice and amount",
+    "ms": 12950,
+    "attempts": 1,
+    "promptChars": 6040,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 10 rows, got 5",
+    "got": [
+      [
+        "bill-7003",
+        1203.88,
+        2
+      ],
+      [
+        "bill-7017",
+        3670.73,
+        2
+      ],
+      [
+        "bill-7042",
+        9319.24,
+        2
+      ],
+      [
+        "bill-7077",
+        2736.13,
+        2
+      ],
+      [
+        "bill-7101",
+        17522.62,
+        2
+      ]
+    ]
+  },
+  {
+    "id": "D2",
+    "model": "claude-opus",
+    "q": "payments with the same invoice but different amounts",
+    "ms": 5347,
+    "attempts": 1,
+    "promptChars": 6052,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 6 rows, got 3",
+    "got": [
+      [
+        "bill-7008",
+        "blue lotus ltd",
+        15718.78,
+        15728.78
+      ],
+      [
+        "bill-7055",
+        "fern & co",
+        4276.95,
+        4286.95
+      ],
+      [
+        "bill-7090",
+        "fern & co",
+        18450.18,
+        18460.18
+      ]
+    ]
+  },
+  {
+    "id": "D2",
+    "model": "gpt-5.6-sol",
+    "q": "payments with the same invoice but different amounts",
+    "ms": 12154,
+    "attempts": 1,
+    "promptChars": 6052,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 6 rows, got 3",
+    "got": [
+      [
+        "bill-7008",
+        "blue lotus ltd",
+        15718.78,
+        15728.78
+      ],
+      [
+        "bill-7055",
+        "fern & co",
+        4276.95,
+        4286.95
+      ],
+      [
+        "bill-7090",
+        "fern & co",
+        18450.18,
+        18460.18
+      ]
+    ]
+  },
+  {
+    "id": "E1",
+    "model": "claude-opus",
+    "q": "expense by category for FY25",
+    "ms": 38298,
+    "attempts": 1,
+    "promptChars": 12032,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "E1",
+    "model": "gpt-5.6-sol",
+    "q": "expense by category for FY25",
+    "ms": 67514,
+    "attempts": 1,
+    "promptChars": 12032,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "E2",
+    "model": "claude-opus",
+    "q": "expense by department and category for FY25",
+    "ms": 28233,
+    "attempts": 1,
+    "promptChars": 12047,
+    "outcome": "fail",
+    "stage": "format",
+    "note": "no JSON rows in reply",
+    "reply": "\n<invoke name=\"Write\">\n<parameter name=\"file_path\">$TMPDIR/cipher-eval-q98tgY/work/t1.csv</parameter>\n<parameter name=\"content\">Date,Head,Dept,Narration,Amount\n2024-12-14,Utilities,Finance,V,74199.73\n2024-08-23,Marketing,Sales,V,32336.63\n2024-09-29,Rent,Sales,V,12766.12\n2024-11-07,Software,Finance,V,28452.02\n2024-11-10,Meals,Finance,V,73473.51\n2024-06-15,Rent,Sales,V,1155.18\n2025-01-10,Marketing,Ops,V,50266.72\n2024-04-17,Software,Sales,V,\n2025-02-"
+  },
+  {
+    "id": "E2",
+    "model": "gpt-5.6-sol",
+    "q": "expense by department and category for FY25",
+    "ms": 76354,
+    "attempts": 1,
+    "promptChars": 12047,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "E3",
+    "model": "claude-opus",
+    "q": "largest 5 expenses in FY25",
+    "ms": 6716,
+    "attempts": 1,
+    "promptChars": 12030,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "E3",
+    "model": "gpt-5.6-sol",
+    "q": "largest 5 expenses in FY25",
+    "ms": 11650,
+    "attempts": 1,
+    "promptChars": 12030,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "E4",
+    "model": "claude-opus",
+    "q": "\"Travel\" expense in Q2 of FY25",
+    "ms": 7687,
+    "attempts": 1,
+    "promptChars": 12034,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "E4",
+    "model": "gpt-5.6-sol",
+    "q": "\"Travel\" expense in Q2 of FY25",
+    "ms": 12689,
+    "attempts": 1,
+    "promptChars": 12034,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "E5",
+    "model": "claude-opus",
+    "q": "how many expense rows have a blank amount",
+    "ms": 3603,
+    "attempts": 1,
+    "promptChars": 12045,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "E5",
+    "model": "gpt-5.6-sol",
+    "q": "how many expense rows have a blank amount",
+    "ms": 8405,
+    "attempts": 1,
+    "promptChars": 12045,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "R1",
+    "model": "claude-opus",
+    "q": "reconcile bank against ledger by amount with dates within 3 days and count rows by side and match status",
+    "ms": 7918,
+    "attempts": 1,
+    "promptChars": 3462,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 6 rows, got 4",
+    "got": [
+      [
+        "bank",
+        "matched",
+        46
+      ],
+      [
+        "bank",
+        "unmatched",
+        8
+      ],
+      [
+        "ledger",
+        "matched",
+        46
+      ],
+      [
+        "ledger",
+        "unmatched",
+        5
+      ]
+    ]
+  },
+  {
+    "id": "R1",
+    "model": "gpt-5.6-sol",
+    "q": "reconcile bank against ledger by amount with dates within 3 days and count rows by side and match status",
+    "ms": 13494,
+    "attempts": 1,
+    "promptChars": 3462,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 6 rows, got 4",
+    "got": [
+      [
+        "bank",
+        "matched",
+        46
+      ],
+      [
+        "bank",
+        "unmatched",
+        8
+      ],
+      [
+        "ledger",
+        "matched",
+        46
+      ],
+      [
+        "ledger",
+        "unmatched",
+        5
+      ]
+    ]
+  },
+  {
+    "id": "R2",
+    "model": "claude-opus",
+    "q": "list unmatched bank transactions after we reconcile bank against ledger by amount with dates within 3 days",
+    "ms": 6995,
+    "attempts": 1,
+    "promptChars": 3464,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 7 rows, got 8",
+    "got": [
+      [
+        "2024-07-23",
+        7434.33,
+        "utr900045"
+      ],
+      [
+        "2024-06-15",
+        2466.71,
+        "utr900046"
+      ],
+      [
+        "2024-06-27",
+        1610.13,
+        "utr900047"
+      ],
+      [
+        "2024-06-27",
+        3745.24,
+        "fee0"
+      ],
+      [
+        "2024-07-31",
+        5627.87,
+        "fee1"
+      ],
+      [
+        "2024-05-13",
+        7141.12,
+        "fee2"
+      ],
+      [
+        "2024-05-18",
+        8217.03,
+        "fee3"
+      ],
+      [
+        "2024-06-11",
+        999,
+        "utr777002"
+      ]
+    ]
+  },
+  {
+    "id": "R2",
+    "model": "gpt-5.6-sol",
+    "q": "list unmatched bank transactions after we reconcile bank against ledger by amount with dates within 3 days",
+    "ms": 16184,
+    "attempts": 1,
+    "promptChars": 3464,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "expected 7 rows, got 8",
+    "got": [
+      [
+        "2024-07-23",
+        7434.33,
+        "utr900045"
+      ],
+      [
+        "2024-06-15",
+        2466.71,
+        "utr900046"
+      ],
+      [
+        "2024-06-27",
+        1610.13,
+        "utr900047"
+      ],
+      [
+        "2024-06-27",
+        3745.24,
+        "fee0"
+      ],
+      [
+        "2024-07-31",
+        5627.87,
+        "fee1"
+      ],
+      [
+        "2024-05-13",
+        7141.12,
+        "fee2"
+      ],
+      [
+        "2024-05-18",
+        8217.03,
+        "fee3"
+      ],
+      [
+        "2024-06-11",
+        999,
+        "utr777002"
+      ]
+    ]
+  },
+  {
+    "id": "R3",
+    "model": "claude-opus",
+    "q": "total amount of unmatched ledger entries after we reconcile bank against ledger by amount with dates within 3 days",
+    "ms": 6494,
+    "attempts": 1,
+    "promptChars": 3472,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "R3",
+    "model": "gpt-5.6-sol",
+    "q": "total amount of unmatched ledger entries after we reconcile bank against ledger by amount with dates within 3 days",
+    "ms": 10537,
+    "attempts": 1,
+    "promptChars": 3472,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S1",
+    "model": "claude-opus",
+    "q": "total revenue for FY25",
+    "infraRetries": 3,
+    "ms": 300026,
+    "attempts": 1,
+    "promptChars": 14637,
+    "outcome": "fail",
+    "stage": "infra",
+    "note": "empty reply (exit null)"
+  },
+  {
+    "id": "S1",
+    "model": "gpt-5.6-sol",
+    "q": "total revenue for FY25",
+    "ms": 83375,
+    "attempts": 1,
+    "promptChars": 14637,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [2145437.07]",
+    "got": [
+      [
+        "fy25",
+        2050160.13
+      ]
+    ]
+  },
+  {
+    "id": "S2",
+    "model": "claude-opus",
+    "q": "revenue by region for FY25",
+    "ms": 26534,
+    "attempts": 1,
+    "promptChars": 14641,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S2",
+    "model": "gpt-5.6-sol",
+    "q": "revenue by region for FY25",
+    "ms": 70885,
+    "attempts": 1,
+    "promptChars": 14641,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"North\",432954.15]",
+    "got": [
+      [
+        "east",
+        510168.64
+      ],
+      [
+        "north",
+        431055.84
+      ],
+      [
+        "south",
+        725588.27
+      ],
+      [
+        "west",
+        453804.09
+      ]
+    ]
+  },
+  {
+    "id": "S3",
+    "model": "claude-opus",
+    "q": "gross margin percent by region for FY25",
+    "ms": 111557,
+    "attempts": 1,
+    "promptChars": 14654,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S3",
+    "model": "gpt-5.6-sol",
+    "q": "gross margin percent by region for FY25",
+    "ms": 96834,
+    "attempts": 1,
+    "promptChars": 14654,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"East\",29.406483956497]",
+    "got": [
+      [
+        "east",
+        29.69
+      ],
+      [
+        "north",
+        34.74
+      ],
+      [
+        "south",
+        39.49
+      ],
+      [
+        "west",
+        36.15
+      ]
+    ]
+  },
+  {
+    "id": "S4",
+    "model": "claude-opus",
+    "q": "top 3 products by revenue in FY25",
+    "ms": 28046,
+    "attempts": 1,
+    "promptChars": 14648,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S4",
+    "model": "gpt-5.6-sol",
+    "q": "top 3 products by revenue in FY25",
+    "ms": 74551,
+    "attempts": 1,
+    "promptChars": 14648,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "row 1 wrong or out of order",
+    "got": [
+      [
+        "gadget",
+        521284.61
+      ],
+      [
+        "sprocket",
+        409115.1
+      ],
+      [
+        "doohickey",
+        365091.7
+      ]
+    ]
+  },
+  {
+    "id": "S5",
+    "model": "claude-opus",
+    "q": "number of transactions per region",
+    "ms": 43256,
+    "attempts": 1,
+    "promptChars": 14648,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S5",
+    "model": "gpt-5.6-sol",
+    "q": "number of transactions per region",
+    "ms": 151036,
+    "attempts": 1,
+    "promptChars": 14648,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"North\",64]",
+    "got": [
+      [
+        "east",
+        47
+      ],
+      [
+        "north",
+        63
+      ],
+      [
+        "south",
+        69
+      ],
+      [
+        "west",
+        57
+      ]
+    ]
+  },
+  {
+    "id": "S6",
+    "model": "claude-opus",
+    "q": "average revenue per transaction by product",
+    "ms": 61664,
+    "attempts": 1,
+    "promptChars": 14657,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"Doohickey\",21053.21195652174]",
+    "got": [
+      [
+        "gizmo",
+        28935.3
+      ],
+      [
+        "gadget",
+        28092.95
+      ],
+      [
+        "sprocket",
+        27021.92
+      ],
+      [
+        "flange",
+        24800.89
+      ],
+      [
+        "widget",
+        24714.09
+      ],
+      [
+        "doohickey",
+        21826.33
+      ]
+    ]
+  },
+  {
+    "id": "S6",
+    "model": "gpt-5.6-sol",
+    "q": "average revenue per transaction by product",
+    "ms": 91303,
+    "attempts": 1,
+    "promptChars": 14657,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S7",
+    "model": "claude-opus",
+    "q": "revenue growth percent from FY24 to FY25 by region",
+    "infraRetries": 1,
+    "ms": 59248,
+    "attempts": 1,
+    "promptChars": 14665,
+    "outcome": "fail",
+    "stage": "format",
+    "note": "no JSON rows in reply",
+    "reply": "\n<invoke name=\"Bash\">\n<parameter name=\"command\">mkdir -p /tmp/fa && cat > /tmp/fa/d.csv <<'EOF'\nInvoice Date,Zone,Item,Client,Units,Net Sales,COGS\n2023-11-01,North,Doohickey,Delta Retail,8,14206.73,12391.18\n2023-04-06,North,Flange,Fern & Co,39,33742.62,22714.20\n2023-07-01,West,Widget,Ganga Distributors,34,19891.75,13253.93\n2024-07-25,North,Widget,Aarav Traders,12,39962.18,25043.24\n2025-02-02,East,Gadget,Everest Mart,13,16892.26,11810.73\n2025-06-27,North,Gadget,Harbor Supplies,15,15742.53,9588.49"
+  },
+  {
+    "id": "S7",
+    "model": "gpt-5.6-sol",
+    "q": "revenue growth percent from FY24 to FY25 by region",
+    "ms": 114513,
+    "attempts": 1,
+    "promptChars": 14665,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"East\",6.734559404310102]",
+    "got": [
+      [
+        "north",
+        -39.01
+      ],
+      [
+        "east",
+        2.83
+      ],
+      [
+        "south",
+        24.92
+      ],
+      [
+        "west",
+        -23.36
+      ]
+    ]
+  },
+  {
+    "id": "S8",
+    "model": "claude-opus",
+    "q": "monthly revenue for FY25",
+    "ms": 18007,
+    "attempts": 1,
+    "promptChars": 14639,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S8",
+    "model": "gpt-5.6-sol",
+    "q": "monthly revenue for FY25",
+    "ms": 132454,
+    "attempts": 1,
+    "promptChars": 14639,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S9",
+    "model": "claude-opus",
+    "q": "revenue for \"North\" region in Q1 of FY25",
+    "ms": 6063,
+    "attempts": 1,
+    "promptChars": 14655,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S9",
+    "model": "gpt-5.6-sol",
+    "q": "revenue for \"North\" region in Q1 of FY25",
+    "ms": 10943,
+    "attempts": 1,
+    "promptChars": 14655,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S10",
+    "model": "claude-opus",
+    "q": "customers with revenue over 3 lakh in FY25",
+    "ms": 28137,
+    "attempts": 1,
+    "promptChars": 14657,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S10",
+    "model": "gpt-5.6-sol",
+    "q": "customers with revenue over 3 lakh in FY25",
+    "ms": 77676,
+    "attempts": 1,
+    "promptChars": 14657,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"Everest Mart\",357092.98]",
+    "got": [
+      [
+        "delta retail",
+        396460.23
+      ],
+      [
+        "aarav traders",
+        352555.28
+      ],
+      [
+        "everest mart",
+        316310.86
+      ]
+    ]
+  },
+  {
+    "id": "S11",
+    "model": "claude-opus",
+    "q": "quantity sold by product",
+    "ms": 23688,
+    "attempts": 1,
+    "promptChars": 14639,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S11",
+    "model": "gpt-5.6-sol",
+    "q": "quantity sold by product",
+    "ms": 220713,
+    "attempts": 1,
+    "promptChars": 14639,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [\"Doohickey\",1080]",
+    "got": [
+      [
+        "doohickey",
+        990
+      ],
+      [
+        "flange",
+        969
+      ],
+      [
+        "gadget",
+        1148
+      ],
+      [
+        "gizmo",
+        881
+      ],
+      [
+        "sprocket",
+        1270
+      ],
+      [
+        "widget",
+        794
+      ]
+    ]
+  },
+  {
+    "id": "S12",
+    "model": "claude-opus",
+    "q": "cost as a percent of revenue for FY25",
+    "infraRetries": 3,
+    "ms": 300024,
+    "attempts": 1,
+    "promptChars": 14652,
+    "outcome": "fail",
+    "stage": "infra",
+    "note": "empty reply (exit null)"
+  },
+  {
+    "id": "S12",
+    "model": "gpt-5.6-sol",
+    "q": "cost as a percent of revenue for FY25",
+    "ms": 66937,
+    "attempts": 1,
+    "promptChars": 14652,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [64.67784067886923]",
+    "got": [
+      [
+        "fy25",
+        64.65
+      ]
+    ]
+  },
+  {
+    "id": "S13",
+    "model": "claude-opus",
+    "q": "revenue by quarter for FY25",
+    "ms": 19020,
+    "attempts": 1,
+    "promptChars": 14642,
+    "outcome": "pass",
+    "stage": "ok",
+    "note": ""
+  },
+  {
+    "id": "S13",
+    "model": "gpt-5.6-sol",
+    "q": "revenue by quarter for FY25",
+    "ms": 50052,
+    "attempts": 1,
+    "promptChars": 14642,
+    "outcome": "fail",
+    "stage": "wrong",
+    "note": "missing expected row [541067.84]",
+    "got": [
+      [
+        "q1 fy25",
+        453216.69
+      ],
+      [
+        "q2 fy25",
+        510323.9
+      ],
+      [
+        "q3 fy25",
+        365431.52
+      ],
+      [
+        "q4 fy25",
+        742895.46
+      ]
+    ]
+  }
+]

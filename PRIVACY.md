@@ -1,6 +1,6 @@
 # Cipher privacy policy
 
-_Last updated: 2 December 2026_
+_Last updated: 3 December 2026_
 
 Cipher is a browser extension that helps you ask ChatGPT or Claude questions about your spreadsheets while
 keeping the spreadsheet on your computer. This policy describes exactly what it does with information.
@@ -43,6 +43,15 @@ Cipher's script on those two sites only: locks the chat box while Cipher is swit
 described above when you click **Ask AI**, and reads the AI's reply so the panel can check and run the plan.
 To find that reply it searches the page's text for the end of Cipher's own prompt and uses only what follows;
 it keeps nothing else from the page, stores nothing, and sends nothing anywhere. It does not run on any other website.
+
+## The web app (phone, tablet, any browser)
+
+The same panel also runs as a web page at https://real-dhruv.github.io/cipher/. It works the same way, except that
+you copy the prompt into ChatGPT or Claude yourself and paste the reply back. Files you add are read inside your
+browser and never uploaded: the page runs with the same `connect-src 'none'` policy, so the browser blocks it from
+making any network request. Loading the page (and its offline copy) is an ordinary request to GitHub Pages, which
+sees what any website host sees, such as your IP address; see GitHub's privacy statement. Cipher adds nothing to it.
+Settings are kept in your browser's local storage.
 
 ## Stored settings
 

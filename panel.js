@@ -1,6 +1,8 @@
 // The Cipher side panel: an extension page the chat site cannot read. Files, mappings and results live
 // only here. This page has no network access (CSP connect-src 'none'); the only text that leaves it is
 // the prompt built by core/gate.js.
+// The same page is also the web app (any device): there is no chrome.* API, so the user copies the
+// prompt into ChatGPT/Claude and pastes the reply back. Still no network access, still nothing uploaded.
 import * as XLSX from './vendor/xlsx.mjs';
 import { ROLES, KINDS, checkQuestion, buildPrompt, buildRepair, isWordPrefix } from './core/gate.js';
 import { validatePlan, extractJSON, PlanError } from './core/plan.js';
@@ -14,6 +16,12 @@ const el = (tag, props = {}, ...kids) => {
 };
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const MAX_FILE = 25 * 1024 * 1024;
+const EXT = !!globalThis.chrome?.storage?.local;
+const store = EXT ? chrome.storage.local : {
+  get: async (keys) => Object.fromEntries(keys.map((k) => [k, JSON.parse(localStorage.getItem(`cipher.${k}`)) ?? undefined])),
+  set: async (o) => { for (const [k, v] of Object.entries(o)) localStorage.setItem(`cipher.${k}`, JSON.stringify(v)); },
+};
+let sample = null; // web only: the built-in synthetic example
 
 const state = { on: false, files: [], settings: { fyStartMonth: 4, dateOrder: 'DMY' }, prep: null, result: null };
 
@@ -143,7 +151,10 @@ function update() {
   $('ask').disabled = !state.on || !state.prep;
   $('copy').disabled = !state.prep;
   $('runReply').disabled = !state.prep;
-  $('state').textContent = state.on
+  $('canned').hidden = !(sample && $('q').value === sample.QUESTION && state.files[0]?.name === sample.NAME);
+  $('state').textContent = !EXT
+    ? 'Runs entirely in this browser. Your file is never uploaded: this page is blocked from making any network request.'
+    : state.on
     ? 'On. The ChatGPT/Claude chat box is locked: ask here instead. Files never leave this computer.'
     : 'Off. ChatGPT and Claude work as normal. Turn on to use your files privately.';
 }
@@ -206,6 +217,7 @@ function execute(replyText, prep) {
     for (const s of v.steps) $('plan').append(el('li', { textContent: JSON.stringify(s) }));
     const res = run(v, loaded, prep.checked.params, state.settings);
     for (const n of [...Object.values(loaded).flatMap((t) => t.notes), ...res.notes]) $('notes').append(el('li', { textContent: n }));
+    for (const n of placeholderHints(v.steps, loaded, prep.checked.params)) $('notes').append(el('li', { className: 'hint-fix', textContent: n }));
     state.result = res;
     renderResult(res);
     setStatus(`Done. ${res.rows.length} row(s).`);
@@ -215,6 +227,28 @@ function execute(replyText, prep) {
     return e instanceof PlanError ? e.message : null; // data errors (ExecError) are never sent back
   }
   return null;
+}
+
+// The AI never sees what a quoted name is, so it may filter the wrong column ("{T1}" as a region when it is a
+// customer). Check locally and say which column does hold it. Nothing here is sent anywhere.
+function placeholderHints(steps, loaded, params) {
+  const hints = [];
+  const norm = (x) => String(x ?? '').trim().toLowerCase();
+  for (const st of steps) {
+    if (st.op !== 'filter') continue;
+    for (const c of st.where) {
+      const p = typeof c.value === 'string' && params[c.value.slice(1, -1)];
+      if (c.cmp !== 'eq' || !p || p.kind !== 'text') continue;
+      const want = norm(p.value);
+      const has = (f) => Object.values(loaded).some((t) => t.schema.get(f) === 'text' && t.rows.some((r) => norm(r[f]) === want));
+      if (has(c.field)) continue;
+      const elsewhere = [...new Set(Object.values(loaded).flatMap((t) => [...t.schema].filter(([f, ty]) => ty === 'text' && f !== c.field).map(([f]) => f)))].filter(has);
+      hints.push(elsewhere.length
+        ? `"${p.value}" isn't a ${c.field}, so this matched nothing. It is a ${elsewhere.join(' / ')}: ask again with "${elsewhere[0]} \"${p.value}\"".`
+        : `"${p.value}" doesn't appear in ${c.field}, so this matched nothing.`);
+    }
+  }
+  return hints;
 }
 
 // "sales.xlsx row 17", "sales.xlsx row 18" → "sales.xlsx rows 17, 18"
@@ -260,8 +294,8 @@ function exportXlsx() {
 const setStatus = (t) => { $('status').textContent = t; };
 
 $('fy').append(...MONTHS.map((m, i) => el('option', { value: i + 1, textContent: m })));
-chrome.storage.local.get(['on', 'settings']).then((s) => {
-  state.on = !!s.on;
+store.get(['on', 'settings']).then((s) => {
+  state.on = !EXT || !!s.on;
   Object.assign(state.settings, s.settings);
   $('on').checked = state.on;
   $('onLabel').textContent = state.on ? 'On' : 'Off';
@@ -272,12 +306,12 @@ chrome.storage.local.get(['on', 'settings']).then((s) => {
 $('on').onchange = () => {
   state.on = $('on').checked;
   $('onLabel').textContent = state.on ? 'On' : 'Off';
-  chrome.storage.local.set({ on: state.on });
+  store.set({ on: state.on });
   update();
 };
 const saveSettings = () => {
   state.settings = { fyStartMonth: +$('fy').value, dateOrder: $('order').value };
-  chrome.storage.local.set({ settings: state.settings });
+  store.set({ settings: state.settings });
 };
 $('fy').onchange = saveSettings;
 $('order').onchange = saveSettings;
@@ -295,3 +329,25 @@ $('copy').onclick = async () => {
 };
 $('runReply').onclick = () => execute($('replyBox').value, state.prep);
 $('export').onclick = exportXlsx;
+
+if (!EXT) {
+  document.body.classList.add('web');
+  $('manual').open = true;
+  $('manual').querySelector('summary').textContent = 'Ask your AI';
+  $('manual').querySelector('.hint').textContent = 'Copy the prompt, paste it into ChatGPT or Claude (app or website), then paste the reply here.';
+  document.head.append(el('link', { rel: 'manifest', href: 'manifest.webmanifest' }), el('link', { rel: 'apple-touch-icon', href: 'icons/apple-touch-icon.png' }));
+  navigator.serviceWorker?.register('sw.js').catch(() => {}); // offline + installable
+  $('sample').onclick = async () => {
+    sample ??= await import('./sample.js');
+    const ws = XLSX.utils.aoa_to_sheet(sample.AOA);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Sales');
+    state.files = [];
+    await addFile(new File([XLSX.write(wb, { type: 'array', bookType: 'xlsx' })], sample.NAME));
+    state.files[0].kind = 'sales';
+    renderTables();
+    $('q').value = sample.QUESTION;
+    update();
+  };
+  $('canned').onclick = () => { $('replyBox').value = JSON.stringify(sample.PLAN); execute($('replyBox').value, state.prep); };
+}

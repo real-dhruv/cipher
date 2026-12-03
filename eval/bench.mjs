@@ -158,3 +158,45 @@ export const HELDOUT = [
   { id: 'H9', data: PAYMENTS, q: 'largest payment per supplier', expect: { rows: [...maxSup].map(([k, v]) => [k, v / 100]) } },
   { id: 'H10', data: SALES, q: 'products with revenue growth above 10 percent from FY24 to FY25', expect: { rows: [...s25p].filter(([k, v]) => pct(v - s24p.get(k), s24p.get(k)) > 10).map(([k]) => [k]) } },
 ];
+
+// ---------- hard set ----------
+// Written for v3 BEFORE any run and never used to tune the prompt: multi-step questions, plus a 3,000-row file
+// that is large for "just paste the data into the chat". Uses its own random stream so the data above is unchanged.
+const r2 = rng(20261203);
+const int2 = (a, b) => a + Math.floor(r2() * (b - a + 1));
+const pick2 = (a) => a[Math.floor(r2() * a.length)];
+const day2 = (a, b) => iso(Date.parse(a) + int2(0, (Date.parse(b) - Date.parse(a)) / 864e5) * 864e5);
+const BIGCUST = ['Aarav', 'Blue Lotus', 'Crescent', 'Delta', 'Everest', 'Fern', 'Ganga', 'Harbor', 'Indigo', 'Juniper', 'Kestrel', 'Lumen',
+  'Monsoon', 'Nimbus', 'Orchid', 'Peacock', 'Quill', 'Saffron', 'Teak', 'Vega'].flatMap((n) => [`${n} Traders`, `${n} Retail`]);
+const big = Array.from({ length: 3000 }, () => {
+  const rev = int2(10000, 5000000);
+  return { date: day2('2023-04-01', '2025-09-30'), region: pick2(REGIONS), product: pick2(PRODUCTS), customer: pick2(BIGCUST), qty: int2(1, 50), rev, cost: Math.floor(rev * (0.4 + r2() * 0.5)) };
+});
+const BIG = { t1: { kind: 'sales', aoa: [['Invoice Date', 'Zone', 'Item', 'Client', 'Units', 'Net Sales', 'COGS'],
+  ...big.map((s) => [s.date, s.region, s.product, s.customer, s.qty, money(s.rev), money(s.cost)])], mapping: SALES.t1.mapping } };
+const b25 = big.filter((s) => fy(s.date) === 2025);
+
+const gpBy = (rows, k) => [...groupSum(rows, k, (s) => s.rev - s.cost)].sort((a, b) => b[1] - a[1]);
+const m25 = [...groupSum(s25, (s) => s.date.slice(0, 7), (s) => s.rev)];
+const custRev24 = groupSum(s24, (s) => s.customer, (s) => s.rev);
+const exp25 = e25.reduce((a, e) => a + e.amt, 0);
+const matchedBankTotal = bank.slice(0, 45).reduce((a, b) => a + b.amt, 0);
+const p25 = payments.filter((p) => fy(p.date) === 2025);
+
+export const HARD = [
+  { id: 'C1', data: SALES, q: 'gross profit by product for "Blue Lotus Ltd" in FY25', expect: { rows: gpBy(s25.filter((s) => s.customer === 'Blue Lotus Ltd'), (s) => s.product).map(([k, v]) => [k, v / 100]) } },
+  { id: 'C2', data: SALES, q: 'top 2 customers by gross profit in FY24', expect: { ordered: true, rows: gpBy(s24, (s) => s.customer).slice(0, 2).map(([k, v]) => [k, v / 100]) } },
+  { id: 'C3', data: SALES, q: 'average monthly revenue for FY25', expect: { rows: [[m25.reduce((a, [, v]) => a + v, 0) / m25.length / 100]] } },
+  { id: 'C4', data: SALES, q: 'revenue by region and quarter for FY24', expect: { rows: [...groupSum(s24, (s) => `${s.region}|${fq(s.date)}`, (s) => s.rev)].map(([k, v]) => [k.split('|')[0], v / 100]) } },
+  { id: 'C5', data: SALES, q: 'products where cost is over 65 percent of revenue in FY25', expect: { rows: [...groupSum(s25, (s) => s.product, (s) => s.rev)].filter(([k, v]) => pct(cost25p.get(k), v) > 65).map(([k]) => [k]) } },
+  { id: 'C6', data: SALES, q: 'number of customers with revenue over 3 lakh in FY24', expect: { rows: [[[...custRev24.values()].filter((v) => v > 30000000).length]] } },
+  { id: 'C7', data: EXPENSES, q: 'share of FY25 expense by department as a percent of total expense', expect: { rows: [...groupSum(e25, (e) => e.dept, (e) => e.amt)].map(([k, v]) => [k, pct(v, exp25)]) } },
+  { id: 'C8', data: EXPENSES, q: 'monthly expense for "Software" in FY25', expect: { rows: [...groupSum(e25.filter((e) => e.cat === 'Software'), (e) => e.date.slice(0, 7), (e) => e.amt)].map(([, v]) => [v / 100]) } },
+  { id: 'C9', data: BUDGET, q: 'remaining budget by category for FY25', expect: { rows: both.map((b) => [b.cat, (b.b - act25.get(b.cat)) / 100]), extraOk: true } },
+  { id: 'C10', data: RECON, q: `total amount of matched bank transactions after we ${RECON_Q}`, expect: { rows: [[matchedBankTotal / 100]] } },
+  { id: 'C11', data: PAYMENTS, q: 'number of payments per supplier in Q4 of FY25', expect: { rows: [...groupSum(p25.filter((p) => fq(p.date) === 4), (p) => p.sup, () => 1)] } },
+  { id: 'C12', data: PAYMENTS, q: 'average payment amount by supplier for FY25', expect: { rows: [...groupSum(p25, (p) => p.sup, (p) => p.amt)].map(([k, v]) => [k, v / 100 / p25.filter((p) => p.sup === k).length]) } },
+  { id: 'L1', data: BIG, q: 'revenue by region for FY25', expect: { rows: [...groupSum(b25, (s) => s.region, (s) => s.rev)].map(([k, v]) => [k, v / 100]) } },
+  { id: 'L2', data: BIG, q: 'top 5 customers by gross profit in FY25', expect: { ordered: true, rows: gpBy(b25, (s) => s.customer).slice(0, 5).map(([k, v]) => [k, v / 100]) } },
+  { id: 'L3', data: BIG, q: 'gross margin percent by product for FY25', expect: { rows: [...groupSum(b25, (s) => s.product, (s) => s.rev)].map(([k, v]) => [k, pct(v - b25.filter((s) => s.product === k).reduce((a, s) => a + s.cost, 0), v)]) } },
+];

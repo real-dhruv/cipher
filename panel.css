@@ -59,3 +59,39 @@ tbody tr:hover, tbody tr.picked { background: var(--accent-soft); }
 .settings label { display: block; margin-top: 6px; }
 details summary { cursor: pointer; margin: 8px 0 2px; color: var(--muted); }
 details[open] > summary { color: inherit; }
+
+/* ---------- extension vs web app ---------- */
+body:not(.web) .web-only, body.web .ext-only { display: none !important; }
+body.web #manual > summary { list-style: none; font-weight: 700; color: inherit; font-size: 13px; margin-top: 12px; }
+body.web #manual > summary::-webkit-details-marker { display: none; }
+body.web #copy, body.web #runReply { background: var(--accent); color: #fff; border: 0; }
+.open-ai { display: inline-flex; gap: 12px; margin: 8px 0 0 4px; vertical-align: middle; }
+.open-ai a { color: var(--accent-ink); font-weight: 600; text-decoration: none; }
+#replyBox { margin-top: 10px; }
+
+/* Web app: phone first, then tablet and desktop. */
+body.web { padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+@media (pointer: coarse) {
+  body.web textarea, body.web select { font-size: 16px; } /* stops iOS zooming into fields */
+  body.web button, body.web .btn { padding: 11px 16px; font-size: 15px; }
+  body.web .open-ai a { padding: 8px 0; font-size: 15px; }
+}
+@media (min-width: 700px) {
+  body.web { max-width: 760px; margin: 0 auto; padding-top: 28px; }
+  body.web header h1 { font-size: 22px; }
+}
+@media (min-width: 1100px) {
+  body.web { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 0 18px; align-items: start; }
+  body.web > header, body.web > #state { grid-column: 1 / -1; }
+  body.web > section:not(#resultSec), body.web > .settings { grid-column: 1; }
+  body.web > #resultSec { grid-column: 2; grid-row: 3 / span 3; position: sticky; top: 16px; }
+  body.web .tablewrap { max-height: 60vh; }
+}
+@media (max-width: 480px) {
+  body.web { padding-left: max(10px, env(safe-area-inset-left)); padding-right: max(10px, env(safe-area-inset-right)); }
+  body.web section { padding: 12px; }
+  body.web table { font-size: 11.5px; }
+  body.web th, body.web td { padding: 5px 3px; }
+  body.web .tablewrap { margin: 0; }
+}
+.hint-fix { color: #b45309; font-weight: 600; }
